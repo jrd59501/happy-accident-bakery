@@ -1,5 +1,6 @@
 import express from 'express';
 import pool from './db.ts';
+import menuRouter from './routes/menu.ts';
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -12,6 +13,9 @@ app.get('/api/health', async (req, res) => {
   const result = await pool.query('SELECT NOW()');
   res.json({ status: 'ok', databaseTime: result.rows[0].now });
 });
+
+// Menu pages
+app.use('/api/menu', menuRouter);
 
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);
