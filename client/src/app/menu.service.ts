@@ -11,4 +11,8 @@ export class MenuService {
   getMenu(): Observable<MenuItem[]> {
     return this.http.get<MenuItem[]>('/api/menu');
   }
+    // Asks Express for one item
+  getItem(id: number): Observable<MenuItem> {
+    return this.http.get<MenuItem>(`/api/menu/${id}`);
+  }
 }

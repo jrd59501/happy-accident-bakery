@@ -2,10 +2,11 @@ import { Component, inject, signal, computed } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { MenuService } from '../menu.service';
 import { MenuItem } from '../models';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-menu',
-  imports: [CurrencyPipe],
+  imports: [CurrencyPipe, RouterLink],
   templateUrl: './menu.html',
   styleUrl: './menu.css',
 })
