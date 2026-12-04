@@ -1,4 +1,3 @@
-// The shape of a menu item coming from the server
 export interface ItemOption {
   id: number;
   menu_item_id: number;
@@ -10,7 +9,7 @@ export interface ItemOption {
 export interface MenuItem {
   id: number;
   name: string;
-  description: string | null;
+  description: string;
   category: string;
   base_price: string;
   photo_url: string | null;
@@ -18,4 +17,15 @@ export interface MenuItem {
   is_custom_cake: boolean;
   is_sold_out: boolean;
   options: ItemOption[];
+}
+
+export interface CartItem {
+  menuItemId: number;
+  name: string;
+  options: { group: string; name: string }[];
+  optionIds: number[];
+  quantity: number;
+  unitPrice: number;
+  isCustomCake: boolean;
+  cakeMessage: string;
 }

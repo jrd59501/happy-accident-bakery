@@ -28,6 +28,18 @@
       </fieldset>
     }
 
+    @if (item.is_custom_cake) {
+      <label class="mt-6 block font-medium" for="cake-message">Message on the cake</label>
+      <input
+        id="cake-message"
+        type="text"
+        maxlength="60"
+        [value]="cakeMessage()"
+        (input)="cakeMessage.set($any($event.target).value)"
+        class="mt-1 w-full rounded border border-stone-300 px-2 py-1"
+      />
+    }
+
     <label class="mt-6 block font-medium" for="quantity">Quantity</label>
     <input
       id="quantity"
@@ -42,6 +54,7 @@
       <p class="text-xl font-semibold">{{ price() | currency }}</p>
       <button
         type="button"
+        (click)="addToCart()"
         [disabled]="item.is_sold_out"
         class="rounded bg-stone-900 px-5 py-2 text-white disabled:opacity-40"
       >

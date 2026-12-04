@@ -1,0 +1,39 @@
+<main class="mx-auto max-w-xl px-4 py-10">
+  <h1 class="text-3xl font-semibold">Your cart</h1>
+
+  @if (cart.items().length === 0) {
+    <p class="mt-6 text-stone-600">Your cart is empty.</p>
+    <a routerLink="/menu" class="mt-4 inline-block underline">Go to the menu</a>
+  } @else {
+    <ul class="mt-6 divide-y divide-stone-200">
+      @for (line of cart.items(); track $index) {
+        <li class="flex items-start justify-between gap-4 py-4">
+          <div>
+            <p class="font-medium">{{ line.quantity }} × {{ line.name }}</p>
+            @for (option of line.options; track option.group) {
+              <p class="text-sm text-stone-500">{{ option.group }}: {{ option.name }}</p>
+            }
+            @if (line.cakeMessage) {
+              <p class="text-sm text-stone-500">Message: "{{ line.cakeMessage }}"</p>
+            }
+            <button type="button" (click)="cart.remove($index)" class="mt-2 text-sm underline">
+              Remove
+            </button>
+          </div>
+          <p class="font-medium">{{ line.unitPrice * line.quantity | currency }}</p>
+        </li>
+      }
+    </ul>
+
+    <div class="mt-6 flex items-center justify-between border-t border-stone-300 pt-4">
+      <p class="text-lg font-semibold">Subtotal</p>
+      <p class="text-lg font-semibold">{{ cart.subtotal() | currency }}</p>
+    </div>
+    <p class="mt-1 text-sm text-stone-500">Tax is added at checkout.</p>
+
+    <div class="mt-8 flex items-center justify-between">
+      <a routerLink="/menu" class="underline">Keep shopping</a>
+      <a routerLink="/checkout" class="rounded bg-stone-900 px-5 py-2 text-white">Checkout</a>
+    </div>
+  }
+</main>

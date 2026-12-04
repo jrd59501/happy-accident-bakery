@@ -1,8 +1,9 @@
 import { Component, inject, signal, computed } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MenuService } from '../menu.service';
 import { MenuItem } from '../models';
+import { CartService } from '../cart.service';
 
 @Component({
   selector: 'app-item',
@@ -12,13 +13,16 @@ import { MenuItem } from '../models';
 })
 export class Item {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private menuService = inject(MenuService);
+  private cart = inject(CartService);
 
   // Lets the HTML use Number() to turn price text into a number
   Number = Number;
 
   item = signal<MenuItem | null>(null);
   quantity = signal(1);
+  cakeMessage = signal('');
 
   // The option picked in each group, like { Size: 12, Flavor: 14 }
   selected = signal<Record<string, number>>({});
@@ -78,5 +82,27 @@ export class Item {
   setQuantity(value: string) {
     const number = Number(value);
     this.quantity.set(number > 0 ? number : 1);
+  }
+
+  addToCart() {
+    const item = this.item();
+    if (!item) return;
+
+    // The options they picked
+    const picked = item.options.filter((option) => Object.values(this.selected()).includes(option.id));
+
+    this.cart.add({
+      menuItemId: item.id,
+      name: item.name,
+      options: picked.map((option) => ({ group: option.group_name, name: option.name })),
+      optionIds: picked.map((option) => option.id),
+      quantity: this.quantity(),
+      unitPrice: this.price() / this.quantity(),
+      isCustomCake: item.is_custom_cake,
+      cakeMessage: this.cakeMessage(),
+    });
+
+    // Go to the cart after adding
+    this.router.navigate(['/cart']);
   }
 }
