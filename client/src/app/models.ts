@@ -29,3 +29,39 @@ export interface CartItem {
   isCustomCake: boolean;
   cakeMessage: string;
 }
+
+// Hours, closed days, and tax from GET /api/checkout/info
+export interface CheckoutInfo {
+  today: string;
+  taxRate: number;
+  cakeLimit: number;
+  cakeNoticeDays: number;
+  openDays: number[];
+  openTime: string;
+  closeTime: string;
+  closedDays: string[];
+}
+
+// What Angular sends to POST /api/checkout (no prices, the server sets those)
+export interface OrderRequest {
+  customerName: string;
+  email: string;
+  phone: string;
+  pickupDate: string;
+  pickupTime: string;
+  specialRequests: string;
+  items: {
+    menuItemId: number;
+    optionIds: number[];
+    quantity: number;
+    cakeMessage: string;
+  }[];
+}
+
+// What the server sends back after saving the order
+export interface OrderResult {
+  orderId: number;
+  subtotal: number;
+  tax: number;
+  total: number;
+}
