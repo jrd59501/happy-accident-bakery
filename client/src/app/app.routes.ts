@@ -5,6 +5,10 @@ import { Cart } from './cart/cart';
 import { Checkout } from './checkout/checkout';
 import { OrderConfirmed } from './order-confirmed/order-confirmed';
 import { Cancel } from './cancel/cancel';
+import { Login } from './login/login';
+import { Account } from './account/account';
+import { Staff } from './staff/staff';
+import { loginGuard, staffGuard } from './auth.guards';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'menu', pathMatch: 'full' },
@@ -14,4 +18,7 @@ export const routes: Routes = [
   { path: 'checkout', component: Checkout },
   { path: 'order-confirmed', component: OrderConfirmed },
   { path: 'cancel/:token', component: Cancel },
+  { path: 'login', component: Login },
+  { path: 'account', component: Account, canActivate: [loginGuard] },
+  { path: 'staff', component: Staff, canActivate: [staffGuard] },
 ];

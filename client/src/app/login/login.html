@@ -1,0 +1,68 @@
+<main class="mx-auto max-w-sm px-4 py-10">
+  <h1 class="text-3xl font-semibold">{{ mode() === 'login' ? 'Log in' : 'Create account' }}</h1>
+
+  <form class="mt-6" (submit)="$event.preventDefault(); submit()">
+    @if (mode() === 'signup') {
+      <label class="block font-medium" for="name">Name</label>
+      <input
+        id="name"
+        type="text"
+        autocomplete="name"
+        maxlength="100"
+        [value]="name()"
+        (input)="name.set($any($event.target).value)"
+        class="mt-1 mb-4 w-full rounded border border-stone-300 px-2 py-1"
+      />
+    }
+
+    <label class="block font-medium" for="email">Email</label>
+    <input
+      id="email"
+      type="email"
+      autocomplete="email"
+      maxlength="200"
+      [value]="email()"
+      (input)="email.set($any($event.target).value)"
+      class="mt-1 w-full rounded border border-stone-300 px-2 py-1"
+    />
+
+    @if (mode() === 'signup') {
+      <label class="mt-4 block font-medium" for="phone">Phone</label>
+      <input
+        id="phone"
+        type="tel"
+        autocomplete="tel"
+        maxlength="30"
+        [value]="phone()"
+        (input)="phone.set($any($event.target).value)"
+        class="mt-1 w-full rounded border border-stone-300 px-2 py-1"
+      />
+    }
+
+    <label class="mt-4 block font-medium" for="password">Password</label>
+    <input
+      id="password"
+      type="password"
+      [attr.autocomplete]="mode() === 'login' ? 'current-password' : 'new-password'"
+      [value]="password()"
+      (input)="password.set($any($event.target).value)"
+      class="mt-1 w-full rounded border border-stone-300 px-2 py-1"
+    />
+
+    @if (error()) {
+      <p class="mt-4 text-red-700">{{ error() }}</p>
+    }
+
+    <button
+      type="submit"
+      [disabled]="working()"
+      class="mt-6 w-full rounded bg-stone-900 px-5 py-2 text-white disabled:opacity-40"
+    >
+      {{ mode() === 'login' ? 'Log in' : 'Create account' }}
+    </button>
+  </form>
+
+  <button type="button" (click)="switchMode()" class="mt-6 text-sm underline">
+    {{ mode() === 'login' ? 'New here? Create an account' : 'Have an account? Log in' }}
+  </button>
+</main>

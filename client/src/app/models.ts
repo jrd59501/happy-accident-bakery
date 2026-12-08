@@ -97,3 +97,22 @@ export interface CancelInfo {
   canCancel: boolean;
   reason: string;
 }
+
+// A logged-in staff member or customer
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  phone: string | null;
+  role: 'customer' | 'staff';
+}
+
+// One row on the "My orders" list
+export interface MyOrder {
+  orderId: number;
+  status: string;
+  total: number;
+  pickupDate: string;
+  pickupTime: string;
+  cancelToken: string;
+}

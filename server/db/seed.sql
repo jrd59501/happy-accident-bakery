@@ -12,14 +12,18 @@ INSERT INTO menu_items (name, description, category, base_price, allergens, is_c
   ('Peanut Butter Cookies', 'Classic fork-pressed peanut butter cookies.', 'Cookies', 14.00, '{wheat,dairy,eggs,peanuts}', FALSE),
   ('Apple Pie', 'Western Maryland apples in a flaky lattice crust.', 'Pies', 22.00, '{wheat,dairy}', FALSE),
   ('Pecan Pie', 'Toasted pecans and brown sugar filling.', 'Pies', 26.00, '{wheat,dairy,eggs,nuts}', FALSE),
-  ('Custom Celebration Cake', 'Made to order with your message. Needs 3 days notice.', 'Cakes', 40.00, '{wheat,dairy,eggs}', TRUE);
+  ('Custom Celebration Cake', 'Made to order with your message. Needs 3 days notice.', 'Cakes', 40.00, '{wheat,dairy,eggs}', TRUE),
+  ('Gluten-Free Almond Cookies', 'Chewy almond flour cookies, made without wheat.', 'Cookies', 16.00, '{eggs,nuts}', FALSE),
+  ('Gluten-Free Banana Bread', 'Moist banana loaf made with oat and rice flour.', 'Bread', 9.00, '{eggs,dairy}', FALSE);
 
 -- Cookie amounts
 INSERT INTO item_options (menu_item_id, group_name, name, price_change) VALUES
   ((SELECT id FROM menu_items WHERE name = 'Chocolate Chip Cookies'), 'Amount', 'Half dozen', 0),
   ((SELECT id FROM menu_items WHERE name = 'Chocolate Chip Cookies'), 'Amount', 'Dozen', 12.00),
   ((SELECT id FROM menu_items WHERE name = 'Peanut Butter Cookies'), 'Amount', 'Half dozen', 0),
-  ((SELECT id FROM menu_items WHERE name = 'Peanut Butter Cookies'), 'Amount', 'Dozen', 12.00);
+  ((SELECT id FROM menu_items WHERE name = 'Peanut Butter Cookies'), 'Amount', 'Dozen', 12.00),
+  ((SELECT id FROM menu_items WHERE name = 'Gluten-Free Almond Cookies'), 'Amount', 'Half dozen', 0),
+  ((SELECT id FROM menu_items WHERE name = 'Gluten-Free Almond Cookies'), 'Amount', 'Dozen', 14.00);
 
 -- Cake sizes and flavors
 INSERT INTO item_options (menu_item_id, group_name, name, price_change) VALUES

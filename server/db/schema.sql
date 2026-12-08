@@ -2,7 +2,7 @@
 -- Running this file wipes the tables and builds them fresh,
 -- so only run it on test data
 
-DROP TABLE IF EXISTS settings, closed_days, gallery_photos, payments,
+DROP TABLE IF EXISTS sessions, settings, closed_days, gallery_photos, payments,
   order_items, orders, item_options, menu_items, users CASCADE;
 
 -- Customers and staff
@@ -14,6 +14,13 @@ CREATE TABLE users (
   password_hash TEXT NOT NULL,          -- never the real password, only the hashed version
   role TEXT NOT NULL DEFAULT 'customer' CHECK (role IN ('customer', 'staff')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Logged-in sessions for staff and customer accounts
+CREATE TABLE sessions (
+  token_hash TEXT PRIMARY KEY,          -- sha256 of the cookie, never the cookie itself
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at TIMESTAMPTZ NOT NULL
 );
 
 -- Everything on the menu

@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import pool from '../db.ts';
 import stripe from '../stripe.ts';
 import { sendOrderConfirmation } from '../email.ts';
+import { getUser } from '../auth.ts';
 
 const router = Router();
 
@@ -236,6 +237,9 @@ router.post('/', async (req, res) => {
   const taxCents = Math.round((subtotalCents * settings.taxRate) / 100);
   const totalCents = subtotalCents + taxCents;
 
+  // If they're logged in, the order is saved to their account
+  const user = await getUser(req);
+
   // The cake count and the save happen together in one transaction
   let orderId = 0;
 
@@ -276,8 +280,8 @@ router.post('/', async (req, res) => {
     const orderResult = await client.query(
       `INSERT INTO orders
          (customer_name, email, phone, pickup_date, pickup_time, special_requests,
-          subtotal, tax, total, cancel_token)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+          subtotal, tax, total, cancel_token, user_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
        RETURNING id`,
       [
         customerName.trim(),
@@ -290,6 +294,7 @@ router.post('/', async (req, res) => {
         taxCents / 100,
         totalCents / 100,
         cancelToken,
+        user ? user.id : null,
       ]
     );
     orderId = orderResult.rows[0].id;

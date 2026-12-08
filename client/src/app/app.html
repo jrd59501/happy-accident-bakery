@@ -1,1 +1,19 @@
+<header class="border-b border-stone-200">
+  <nav class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
+    <a routerLink="/menu" class="font-semibold">Happy Accident Bakery</a>
+
+    <div class="flex items-center gap-6 text-sm">
+      <a routerLink="/menu" routerLinkActive="underline">Menu</a>
+      <a routerLink="/cart" routerLinkActive="underline">Cart ({{ cart.count() }})</a>
+      @if (auth.user()?.role === 'staff') {
+        <a routerLink="/staff" routerLinkActive="underline">Staff</a>
+      } @else if (auth.user()) {
+        <a routerLink="/account" routerLinkActive="underline">Account</a>
+      } @else {
+        <a routerLink="/login" routerLinkActive="underline">Log in</a>
+      }
+    </div>
+  </nav>
+</header>
+
 <router-outlet />

@@ -3,6 +3,7 @@ import pg from 'pg';
 import pool from '../db.ts';
 import stripe from '../stripe.ts';
 import { sendCancellation } from '../email.ts';
+import { requireLogin } from '../auth.ts';
 
 const router = Router();
 
@@ -60,6 +61,30 @@ async function whyNotCancel(order: { status: string; days_ahead: number; has_cak
 function isValidToken(token: string) {
   return /^[a-f0-9]{64}$/.test(token);
 }
+
+// GET /api/orders/mine: the logged-in customer's orders, newest first
+router.get('/mine', requireLogin, async (req, res) => {
+  const result = await pool.query(
+    `SELECT id, status, total, cancel_token,
+            to_char(pickup_date, 'YYYY-MM-DD') AS pickup_date,
+            to_char(pickup_time, 'HH24:MI') AS pickup_time
+     FROM orders
+     WHERE user_id = $1 AND status <> 'pending'
+     ORDER BY pickup_date DESC, pickup_time DESC`,
+    [res.locals.user.id]
+  );
+
+  res.json(
+    result.rows.map((row) => ({
+      orderId: row.id,
+      status: row.status,
+      total: Number(row.total),
+      pickupDate: row.pickup_date,
+      pickupTime: row.pickup_time,
+      cancelToken: row.cancel_token,
+    }))
+  );
+});
 
 // GET /api/orders/cancel/:token: the order and whether it can be canceled
 router.get('/cancel/:token', async (req, res) => {

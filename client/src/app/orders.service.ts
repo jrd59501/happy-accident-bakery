@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { CancelInfo } from './models';
+import { CancelInfo, MyOrder } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class OrdersService {
@@ -15,5 +15,10 @@ export class OrdersService {
   // Cancels the order and refunds the card
   cancelOrder(token: string): Observable<{ refunded: number }> {
     return this.http.post<{ refunded: number }>(`/api/orders/cancel/${token}`, {});
+  }
+
+  // The logged-in customer's orders
+  getMyOrders(): Observable<MyOrder[]> {
+    return this.http.get<MyOrder[]>('/api/orders/mine');
   }
 }

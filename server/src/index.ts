@@ -3,6 +3,7 @@ import pool from './db.ts';
 import menuRouter from './routes/menu.ts';
 import checkoutRouter from './routes/checkout.ts';
 import ordersRouter from './routes/orders.ts';
+import authRouter from './routes/auth.ts';
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -22,8 +23,11 @@ app.use('/api/menu', menuRouter);
 // Checkout: hours info and placing orders
 app.use('/api/checkout', checkoutRouter);
 
-// Orders: guest cancel link
+// Orders: guest cancel link and "my orders"
 app.use('/api/orders', ordersRouter);
+
+// Logins: staff and customer accounts
+app.use('/api/auth', authRouter);
 
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);

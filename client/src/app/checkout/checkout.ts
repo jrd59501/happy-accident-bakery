@@ -3,6 +3,7 @@ import { CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { CartService } from '../cart.service';
 import { CheckoutService } from '../checkout.service';
+import { AuthService } from '../auth.service';
 import { CheckoutInfo } from '../models';
 import { formatTime } from '../format';
 
@@ -14,6 +15,7 @@ import { formatTime } from '../format';
 export class Checkout {
   cart = inject(CartService);
   private checkoutService = inject(CheckoutService);
+  private auth = inject(AuthService);
 
   // Lets the HTML use formatTime()
   formatTime = formatTime;
@@ -86,6 +88,15 @@ export class Checkout {
 
   constructor() {
     this.checkoutService.getInfo().subscribe((info) => this.info.set(info));
+
+    // Fill in name, email, and phone for logged-in customers
+    this.auth.loadUser().subscribe((user) => {
+      if (user) {
+        this.customerName.set(user.name);
+        this.email.set(user.email);
+        this.phone.set(user.phone ?? '');
+      }
+    });
   }
 
   placeOrder() {
