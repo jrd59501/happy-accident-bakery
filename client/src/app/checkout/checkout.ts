@@ -3,7 +3,8 @@ import { CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { CartService } from '../cart.service';
 import { CheckoutService } from '../checkout.service';
-import { CheckoutInfo, OrderResult } from '../models';
+import { CheckoutInfo } from '../models';
+import { formatTime } from '../format';
 
 @Component({
   selector: 'app-checkout',
@@ -28,7 +29,6 @@ export class Checkout {
 
   error = signal('');
   placing = signal(false);
-  placedOrder = signal<OrderResult | null>(null);
 
   hasCake = computed(() => this.cart.items().some((item) => item.isCustomCake));
 
@@ -123,10 +123,9 @@ export class Checkout {
         })),
       })
       .subscribe({
+        // Go to Stripe's payment page. The cart is cleared after they pay.
         next: (result) => {
-          this.placedOrder.set(result);
-          this.cart.clear();
-          this.placing.set(false);
+          window.location.href = result.url;
         },
         error: (err) => {
           this.error.set(err.error?.error ?? 'Something went wrong. Please try again.');
@@ -154,12 +153,4 @@ function fromMinutes(total: number) {
   const hours = Math.floor(total / 60);
   const minutes = total % 60;
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
-}
-
-// "13:30" -> "1:30 PM"
-function formatTime(time: string) {
-  const [hours, minutes] = time.split(':').map(Number);
-  const suffix = hours >= 12 ? 'PM' : 'AM';
-  const hour = hours % 12 === 0 ? 12 : hours % 12;
-  return `${hour}:${String(minutes).padStart(2, '0')} ${suffix}`;
 }

@@ -3,6 +3,7 @@ import { Menu } from './menu/menu';
 import { Item } from './item/item';
 import { Cart } from './cart/cart';
 import { Checkout } from './checkout/checkout';
+import { OrderConfirmed } from './order-confirmed/order-confirmed';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'menu', pathMatch: 'full' },
@@ -10,4 +11,5 @@ export const routes: Routes = [
   { path: 'menu/:id', component: Item },
   { path: 'cart', component: Cart },
   { path: 'checkout', component: Checkout },
+  { path: 'order-confirmed', component: OrderConfirmed },
 ];

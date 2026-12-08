@@ -1,11 +1,19 @@
 import { Router } from 'express';
 import crypto from 'node:crypto';
 import pool from '../db.ts';
+import stripe from '../stripe.ts';
 
 const router = Router();
 
 // The bakery is in Accident, MD, so all dates and times use Eastern time
 const TIME_ZONE = 'America/New_York';
+
+// Where Stripe sends people back to after paying
+const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:4200';
+
+// Unpaid orders stop holding a cake spot after this many minutes.
+// Stripe's payment page closes at the same time.
+const PAYMENT_MINUTES = 30;
 
 // What one cart line looks like when Angular sends it
 interface OrderLine {
@@ -82,7 +90,7 @@ router.get('/info', async (req, res) => {
   });
 });
 
-// POST /api/checkout: checks everything, then saves the order
+// POST /api/checkout: checks everything, saves the order, and starts a Stripe payment
 router.post('/', async (req, res) => {
   const fail = (message: string) => res.status(400).json({ error: message });
 
@@ -228,6 +236,8 @@ router.post('/', async (req, res) => {
   const totalCents = subtotalCents + taxCents;
 
   // The cake count and the save happen together in one transaction
+  let orderId = 0;
+
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -236,6 +246,8 @@ router.post('/', async (req, res) => {
     // can't grab the last cake spot at the same moment
     await client.query('SELECT pg_advisory_xact_lock(1)');
 
+    // Counts every cake that day, except canceled orders and
+    // unpaid orders older than 30 minutes (same as PAYMENT_MINUTES)
     if (cakeCount > 0) {
       const countResult = await client.query(
         `SELECT COALESCE(SUM(oi.quantity), 0) AS cakes
@@ -244,7 +256,8 @@ router.post('/', async (req, res) => {
          JOIN menu_items m ON m.id = oi.menu_item_id
          WHERE m.is_custom_cake = TRUE
            AND o.pickup_date = $1
-           AND o.status <> 'canceled'`,
+           AND o.status <> 'canceled'
+           AND NOT (o.status = 'pending' AND o.created_at < NOW() - INTERVAL '30 minutes')`,
         [pickupDate]
       );
       const booked = Number(countResult.rows[0].cakes);
@@ -278,7 +291,7 @@ router.post('/', async (req, res) => {
         cancelToken,
       ]
     );
-    const orderId = orderResult.rows[0].id;
+    orderId = orderResult.rows[0].id;
 
     for (const line of orderLines) {
       await client.query(
@@ -298,19 +311,131 @@ router.post('/', async (req, res) => {
     }
 
     await client.query('COMMIT');
-
-    res.status(201).json({
-      orderId: orderId,
-      subtotal: subtotalCents / 100,
-      tax: taxCents / 100,
-      total: totalCents / 100,
-    });
   } catch (error) {
     await client.query('ROLLBACK');
     throw error;
   } finally {
     client.release();
   }
+
+  // Stripe's payment page: one line per item, plus a tax line
+  const lineItems = orderLines.map((line) => {
+    const optionNames = line.options.map((option) => option.name).join(', ');
+    return {
+      quantity: line.quantity,
+      price_data: {
+        currency: 'usd',
+        unit_amount: toCents(line.unitPrice),
+        product_data: {
+          name: optionNames ? `${line.name} (${optionNames})` : line.name,
+        },
+      },
+    };
+  });
+  lineItems.push({
+    quantity: 1,
+    price_data: {
+      currency: 'usd',
+      unit_amount: taxCents,
+      product_data: { name: `Sales tax (${settings.taxRate}%)` },
+    },
+  });
+
+  const session = await stripe.checkout.sessions.create({
+    mode: 'payment',
+    line_items: lineItems,
+    customer_email: email.trim(),
+    metadata: { orderId: String(orderId) },
+    expires_at: Math.floor(Date.now() / 1000) + PAYMENT_MINUTES * 60,
+    // Stripe fills in {CHECKOUT_SESSION_ID} itself
+    success_url: `${CLIENT_URL}/order-confirmed?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${CLIENT_URL}/checkout`,
+  });
+
+  await pool.query('UPDATE orders SET stripe_session_id = $1 WHERE id = $2', [
+    session.id,
+    orderId,
+  ]);
+
+  // Angular sends the customer to this Stripe page
+  res.status(201).json({ orderId: orderId, url: session.url });
+});
+
+// GET /api/checkout/confirm?session_id=cs_...: asks Stripe if the order was paid
+router.get('/confirm', async (req, res) => {
+  const sessionId = String(req.query.session_id ?? '');
+  if (!sessionId.startsWith('cs_')) {
+    return res.status(400).json({ error: 'Missing payment session.' });
+  }
+
+  const found = await pool.query('SELECT id, status FROM orders WHERE stripe_session_id = $1', [
+    sessionId,
+  ]);
+  if (found.rows.length === 0) {
+    return res.status(404).json({ error: 'Order not found.' });
+  }
+  const orderId = found.rows[0].id;
+
+  // Only ask Stripe if we haven't marked it paid yet
+  if (found.rows[0].status === 'pending') {
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
+
+    if (session.payment_status === 'paid') {
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+
+        // "AND status = 'pending'" means the payment is only saved once,
+        // even if the page is refreshed
+        const updated = await client.query(
+          "UPDATE orders SET status = 'paid' WHERE id = $1 AND status = 'pending'",
+          [orderId]
+        );
+        if (updated.rowCount === 1) {
+          await client.query(
+            "INSERT INTO payments (order_id, type, amount, stripe_id) VALUES ($1, 'charge', $2, $3)",
+            [orderId, (session.amount_total ?? 0) / 100, String(session.payment_intent)]
+          );
+        }
+
+        await client.query('COMMIT');
+      } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+      } finally {
+        client.release();
+      }
+    }
+  }
+
+  // Send back the order for the confirmation page
+  const orderResult = await pool.query(
+    `SELECT id, customer_name, status, total,
+            to_char(pickup_date, 'YYYY-MM-DD') AS pickup_date,
+            to_char(pickup_time, 'HH24:MI') AS pickup_time
+     FROM orders WHERE id = $1`,
+    [orderId]
+  );
+  const itemsResult = await pool.query(
+    'SELECT item_name, options, quantity, cake_message FROM order_items WHERE order_id = $1 ORDER BY id',
+    [orderId]
+  );
+  const order = orderResult.rows[0];
+
+  res.json({
+    orderId: order.id,
+    customerName: order.customer_name,
+    status: order.status,
+    total: Number(order.total),
+    pickupDate: order.pickup_date,
+    pickupTime: order.pickup_time,
+    items: itemsResult.rows.map((row) => ({
+      name: row.item_name,
+      options: row.options,
+      quantity: row.quantity,
+      cakeMessage: row.cake_message,
+    })),
+  });
 });
 
 export default router;

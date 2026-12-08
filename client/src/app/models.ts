@@ -58,10 +58,24 @@ export interface OrderRequest {
   }[];
 }
 
-// What the server sends back after saving the order
+// What the server sends back: the Stripe page to send the customer to
 export interface OrderResult {
   orderId: number;
-  subtotal: number;
-  tax: number;
+  url: string;
+}
+
+// The order shown on the confirmation page
+export interface OrderConfirmation {
+  orderId: number;
+  customerName: string;
+  status: string;
   total: number;
+  pickupDate: string;
+  pickupTime: string;
+  items: {
+    name: string;
+    options: { group: string; name: string }[];
+    quantity: number;
+    cakeMessage: string | null;
+  }[];
 }
