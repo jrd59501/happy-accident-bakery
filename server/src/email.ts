@@ -105,3 +105,22 @@ export async function sendReadyForPickup(orderId: number) {
 
   await sendEmail(order.email, `Order #${order.id} is ready for pickup`, body);
 }
+
+// Sent when a customer cancels with their cancel link
+export async function sendCancellation(orderId: number, refundAmount: number) {
+  const { order, itemLines } = await getOrder(orderId);
+
+  const body = [
+    `Hi ${order.customer_name},`,
+    '',
+    `Your order #${order.id} has been canceled.`,
+    '',
+    ...itemLines,
+    '',
+    `We refunded $${refundAmount.toFixed(2)} to your card. It can take 5 to 10 business days to show up.`,
+    '',
+    'Happy Accident Bakery, Accident, MD',
+  ].join('\n');
+
+  await sendEmail(order.email, `Order #${order.id} canceled`, body);
+}

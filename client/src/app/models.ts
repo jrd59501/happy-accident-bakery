@@ -79,3 +79,21 @@ export interface OrderConfirmation {
     cakeMessage: string | null;
   }[];
 }
+
+// An order looked up by its cancel link
+export interface CancelInfo {
+  orderId: number;
+  customerName: string;
+  status: string;
+  total: number;
+  pickupDate: string;
+  pickupTime: string;
+  items: {
+    name: string;
+    options: { group: string; name: string }[];
+    quantity: number;
+    cakeMessage: string | null;
+  }[];
+  canCancel: boolean;
+  reason: string;
+}

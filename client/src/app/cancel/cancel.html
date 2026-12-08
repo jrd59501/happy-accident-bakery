@@ -1,0 +1,50 @@
+<main class="mx-auto max-w-xl px-4 py-10">
+  @if (refunded() !== null) {
+    <h1 class="text-3xl font-semibold">Order canceled</h1>
+    <p class="mt-4 text-lg">We refunded {{ refunded() | currency }} to your card.</p>
+    <a routerLink="/menu" class="mt-8 inline-block underline">Back to the menu</a>
+  } @else if (order(); as order) {
+    <h1 class="text-3xl font-semibold">Order #{{ order.orderId }}</h1>
+    <p class="mt-4 text-lg">
+      Pickup {{ formatDate(order.pickupDate) }} at {{ formatTime(order.pickupTime) }}
+    </p>
+
+    <ul class="mt-6 divide-y divide-stone-200">
+      @for (line of order.items; track $index) {
+        <li class="py-3">
+          <p>{{ line.quantity }} × {{ line.name }}</p>
+          @for (option of line.options; track option.group) {
+            <p class="text-sm text-stone-500">{{ option.group }}: {{ option.name }}</p>
+          }
+          @if (line.cakeMessage) {
+            <p class="text-sm text-stone-500">Message: "{{ line.cakeMessage }}"</p>
+          }
+        </li>
+      }
+    </ul>
+
+    <div class="mt-4 flex justify-between border-t border-stone-300 pt-4 text-lg font-semibold">
+      <p>Total paid</p>
+      <p>{{ order.total | currency }}</p>
+    </div>
+
+    @if (order.canCancel) {
+      @if (error()) {
+        <p class="mt-6 text-red-700">{{ error() }}</p>
+      }
+      <button
+        type="button"
+        (click)="cancelOrder()"
+        [disabled]="canceling()"
+        class="mt-8 w-full rounded bg-red-700 px-5 py-3 text-white disabled:opacity-40"
+      >
+        {{ canceling() ? 'Canceling...' : 'Cancel order and refund ' + (order.total | currency) }}
+      </button>
+    } @else {
+      <p class="mt-8 text-stone-600">{{ order.reason }}</p>
+    }
+  } @else if (error()) {
+    <p class="text-stone-600">{{ error() }}</p>
+    <a routerLink="/menu" class="mt-4 inline-block underline">Back to the menu</a>
+  }
+</main>
