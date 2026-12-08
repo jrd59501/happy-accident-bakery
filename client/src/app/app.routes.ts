@@ -12,6 +12,9 @@ import { StaffOrders } from './staff-orders/staff-orders';
 import { StaffMenu } from './staff-menu/staff-menu';
 import { StaffClosedDays } from './staff-closed-days/staff-closed-days';
 import { StaffSettings } from './staff-settings/staff-settings';
+import { StaffPhotos } from './staff-photos/staff-photos';
+import { StaffReports } from './staff-reports/staff-reports';
+import { Gallery } from './gallery/gallery';
 import { loginGuard, staffGuard } from './auth.guards';
 
 export const routes: Routes = [
@@ -22,6 +25,7 @@ export const routes: Routes = [
   { path: 'checkout', component: Checkout },
   { path: 'order-confirmed', component: OrderConfirmed },
   { path: 'cancel/:token', component: Cancel },
+  { path: 'gallery', component: Gallery },
   { path: 'login', component: Login },
   { path: 'account', component: Account, canActivate: [loginGuard] },
   {
@@ -31,8 +35,10 @@ export const routes: Routes = [
     children: [
       { path: '', component: StaffOrders },
       { path: 'menu', component: StaffMenu },
+      { path: 'photos', component: StaffPhotos },
       { path: 'closed-days', component: StaffClosedDays },
       { path: 'settings', component: StaffSettings },
+      { path: 'reports', component: StaffReports },
     ],
   },
 ];

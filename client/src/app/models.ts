@@ -164,3 +164,21 @@ export interface MenuItemForm {
   isSoldOut: boolean;
   isActive: boolean;
 }
+
+// A gallery photo. tab is 'food', 'bakery', or 'custom_cakes'.
+export interface GalleryPhoto {
+  id: number;
+  tab: string;
+  imageUrl: string;
+  caption: string | null;
+}
+
+// Sales numbers for the staff reports page
+export interface Report {
+  netSales: number;
+  refunded: number;
+  orders: number;
+  tax: number;
+  byDay: { date: string; orders: number; sales: number }[];
+  topItems: { name: string; quantity: number; sales: number }[];
+}

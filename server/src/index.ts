@@ -1,16 +1,35 @@
 import express from 'express';
+import helmet from 'helmet';
 import pool from './db.ts';
 import menuRouter from './routes/menu.ts';
 import checkoutRouter from './routes/checkout.ts';
 import ordersRouter from './routes/orders.ts';
 import authRouter from './routes/auth.ts';
 import staffRouter from './routes/staff.ts';
+import galleryRouter from './routes/gallery.ts';
+import { UPLOAD_FOLDER } from './uploads.ts';
+import { requireStaff } from './auth.ts';
+import { rateLimit } from './rate-limit.ts';
 
 const app = express();
 const port = process.env.PORT || 3000;
 
-// Lets the server read JSON sent from Angular
+// Security headers (hides "X-Powered-By: Express", blocks clickjacking, and more)
+app.use(helmet());
+
+// Every IP gets 300 API requests per 15 minutes. Stops scripts from flooding the server.
+app.use('/api', rateLimit(300, 15));
+
+// Photo uploads are sent as JSON with the image inside, so they need a bigger limit.
+// The staff check runs first, so only staff can send big requests.
+// This has to come before the normal JSON line below.
+app.use('/api/staff/photos', requireStaff, express.json({ limit: '8mb' }));
+
+// Lets the server read JSON sent from Angular (100 KB max, Express's default)
 app.use(express.json());
+
+// Uploaded gallery photos
+app.use('/api/uploads', express.static(UPLOAD_FOLDER));
 
 // Test route: asks the database for the time to prove they're connected
 app.get('/api/health', async (req, res) => {
@@ -30,8 +49,22 @@ app.use('/api/orders', ordersRouter);
 // Logins: staff and customer accounts
 app.use('/api/auth', authRouter);
 
+// Gallery photos (public)
+app.use('/api/gallery', galleryRouter);
+
 // Staff pages (every route checks for a staff login)
 app.use('/api/staff', staffRouter);
+
+// Any /api address that doesn't exist
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'Not found.' });
+});
+
+// If a route crashes, log the details here but don't send them to the browser
+app.use((error: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  console.error(error);
+  res.status(500).json({ error: 'Something went wrong. Please try again.' });
+});
 
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);

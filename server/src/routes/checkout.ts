@@ -4,6 +4,7 @@ import pool from '../db.ts';
 import stripe from '../stripe.ts';
 import { sendOrderConfirmation } from '../email.ts';
 import { getUser } from '../auth.ts';
+import { rateLimit } from '../rate-limit.ts';
 
 const router = Router();
 
@@ -93,7 +94,8 @@ router.get('/info', async (req, res) => {
 });
 
 // POST /api/checkout: checks everything, saves the order, and starts a Stripe payment
-router.post('/', async (req, res) => {
+// 20 checkout tries per 10 minutes per IP, so nobody can spam fake orders
+router.post('/', rateLimit(20, 10), async (req, res) => {
   const fail = (message: string) => res.status(400).json({ error: message });
 
   const { customerName, email, phone, pickupDate, pickupTime, specialRequests, items } =

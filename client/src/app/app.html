@@ -4,6 +4,7 @@
 
     <div class="flex items-center gap-6 text-sm">
       <a routerLink="/menu" routerLinkActive="underline">Menu</a>
+      <a routerLink="/gallery" routerLinkActive="underline">Gallery</a>
       <a routerLink="/cart" routerLinkActive="underline">Cart ({{ cart.count() }})</a>
       @if (auth.user()?.role === 'staff') {
         <a routerLink="/staff" routerLinkActive="underline">Staff</a>

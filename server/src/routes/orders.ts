@@ -4,6 +4,7 @@ import pool from '../db.ts';
 import { sendCancellation } from '../email.ts';
 import { requireLogin } from '../auth.ts';
 import { cancelOrder } from '../refunds.ts';
+import { rateLimit } from '../rate-limit.ts';
 
 const router = Router();
 
@@ -87,8 +88,9 @@ router.get('/mine', requireLogin, async (req, res) => {
 });
 
 // GET /api/orders/cancel/:token: the order and whether it can be canceled
-router.get('/cancel/:token', async (req, res) => {
-  const token = req.params.token;
+// 30 lookups per 15 minutes per IP, so nobody can guess cancel links
+router.get('/cancel/:token', rateLimit(30, 15), async (req, res) => {
+  const token = String(req.params.token);
   if (!isValidToken(token)) {
     return res.status(404).json({ error: 'Order not found.' });
   }
@@ -123,8 +125,9 @@ router.get('/cancel/:token', async (req, res) => {
 });
 
 // POST /api/orders/cancel/:token: cancels the order and refunds the card
-router.post('/cancel/:token', async (req, res) => {
-  const token = req.params.token;
+// 10 cancel tries per 15 minutes per IP
+router.post('/cancel/:token', rateLimit(10, 15), async (req, res) => {
+  const token = String(req.params.token);
   if (!isValidToken(token)) {
     return res.status(404).json({ error: 'Order not found.' });
   }

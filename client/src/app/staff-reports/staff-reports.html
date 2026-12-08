@@ -1,0 +1,98 @@
+<div class="mt-6 flex flex-wrap items-end gap-3">
+  <h1 class="mr-auto text-2xl font-semibold">Reports</h1>
+  <div>
+    <label class="block text-sm font-medium" for="report-from">From</label>
+    <input
+      id="report-from"
+      type="date"
+      [value]="from()"
+      (change)="from.set($any($event.target).value); load()"
+      class="mt-1 rounded border border-stone-300 px-2 py-1"
+    />
+  </div>
+  <div>
+    <label class="block text-sm font-medium" for="report-to">To</label>
+    <input
+      id="report-to"
+      type="date"
+      [value]="to()"
+      (change)="to.set($any($event.target).value); load()"
+      class="mt-1 rounded border border-stone-300 px-2 py-1"
+    />
+  </div>
+</div>
+
+@if (error()) {
+  <p class="mt-4 text-red-700">{{ error() }}</p>
+}
+
+@if (report(); as report) {
+  <dl class="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+    <div class="rounded border border-stone-200 p-4">
+      <dt class="text-sm text-stone-500">Net sales</dt>
+      <dd class="mt-1 text-2xl font-semibold">{{ report.netSales | currency }}</dd>
+    </div>
+    <div class="rounded border border-stone-200 p-4">
+      <dt class="text-sm text-stone-500">Orders</dt>
+      <dd class="mt-1 text-2xl font-semibold">{{ report.orders }}</dd>
+    </div>
+    <div class="rounded border border-stone-200 p-4">
+      <dt class="text-sm text-stone-500">Refunds</dt>
+      <dd class="mt-1 text-2xl font-semibold">{{ report.refunded | currency }}</dd>
+    </div>
+    <div class="rounded border border-stone-200 p-4">
+      <dt class="text-sm text-stone-500">Tax collected</dt>
+      <dd class="mt-1 text-2xl font-semibold">{{ report.tax | currency }}</dd>
+    </div>
+  </dl>
+
+  <div class="mt-8 grid gap-8 md:grid-cols-2">
+    <section>
+      <h2 class="font-semibold">Top items</h2>
+      <table class="mt-3 w-full text-left text-sm">
+        <thead class="border-b border-stone-300 text-stone-500">
+          <tr>
+            <th class="py-2 font-medium">Item</th>
+            <th class="py-2 text-right font-medium">Sold</th>
+            <th class="py-2 text-right font-medium">Sales</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-stone-200">
+          @for (item of report.topItems; track item.name) {
+            <tr>
+              <td class="py-2">{{ item.name }}</td>
+              <td class="py-2 text-right">{{ item.quantity }}</td>
+              <td class="py-2 text-right">{{ item.sales | currency }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="3" class="py-2 text-stone-500">No sales in these days.</td></tr>
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2 class="font-semibold">By pickup day</h2>
+      <table class="mt-3 w-full text-left text-sm">
+        <thead class="border-b border-stone-300 text-stone-500">
+          <tr>
+            <th class="py-2 font-medium">Day</th>
+            <th class="py-2 text-right font-medium">Orders</th>
+            <th class="py-2 text-right font-medium">Sales</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-stone-200">
+          @for (day of report.byDay; track day.date) {
+            <tr>
+              <td class="py-2">{{ formatDate(day.date) }}</td>
+              <td class="py-2 text-right">{{ day.orders }}</td>
+              <td class="py-2 text-right">{{ day.sales | currency }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="3" class="py-2 text-stone-500">No orders in these days.</td></tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  </div>
+}

@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { ClosedDay, MenuItem, MenuItemForm, Settings, StaffOrder } from './models';
+import { ClosedDay, MenuItem, MenuItemForm, Report, Settings, StaffOrder } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class StaffService {
@@ -60,5 +60,22 @@ export class StaffService {
 
   saveSettings(settings: Settings): Observable<unknown> {
     return this.http.put('/api/staff/settings', settings);
+  }
+
+  // ---------- Gallery photos ----------
+
+  // image is a data URL like "data:image/jpeg;base64,..."
+  addPhoto(tab: string, caption: string, image: string): Observable<{ id: number }> {
+    return this.http.post<{ id: number }>('/api/staff/photos', { tab, caption, image });
+  }
+
+  deletePhoto(id: number): Observable<unknown> {
+    return this.http.delete(`/api/staff/photos/${id}`);
+  }
+
+  // ---------- Reports ----------
+
+  getReport(from: string, to: string): Observable<Report> {
+    return this.http.get<Report>('/api/staff/reports', { params: { from, to } });
   }
 }
