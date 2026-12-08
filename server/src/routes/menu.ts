@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import pool from '../db.ts';
+import { readId } from '../ids.ts';
 
 const router = Router();
 
@@ -22,7 +23,7 @@ router.get('/', async (req, res) => {
 });
 // GET /api/menu/5: one item with its options
 router.get('/:id', async (req, res) => {
-  const id = Number(req.params.id);
+  const id = readId(req.params.id);
 
   // $1 is a placeholder, so the id is never pasted into the SQL (stops SQL injection)
   const itemResult = await pool.query(

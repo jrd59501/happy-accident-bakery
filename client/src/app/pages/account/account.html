@@ -18,7 +18,9 @@
         <div class="text-right">
           <p>{{ order.total | currency }}</p>
           @if (order.status === 'paid') {
-            <a [routerLink]="['/cancel', order.cancelToken]" class="text-sm underline">Cancel</a>
+            <a [routerLink]="['/cancel', order.cancelToken]" class="text-sm underline"
+              >Cancel<span class="sr-only"> order #{{ order.orderId }}</span></a
+            >
           }
         </div>
       </li>

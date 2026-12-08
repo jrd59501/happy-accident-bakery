@@ -17,10 +17,11 @@
     </select>
   </div>
   <div class="flex-1">
-    <label class="block text-sm font-medium" for="photo-caption">Caption</label>
+    <label class="block text-sm font-medium" for="photo-caption">Description</label>
     <input
       id="photo-caption"
       maxlength="200"
+      required
       [value]="caption()"
       (input)="caption.set($any($event.target).value)"
       class="mt-1 w-full rounded border border-stone-300 px-2 py-1"
@@ -62,9 +63,9 @@
             class="aspect-square w-full rounded object-cover"
           />
           <div class="mt-1 flex items-start justify-between gap-2 text-xs">
-            <p class="text-stone-600">{{ photo.caption }}</p>
+            <p class="text-stone-600" aria-hidden="true">{{ photo.caption }}</p>
             <button type="button" (click)="remove(photo)" class="text-red-700 underline">
-              Delete
+              Delete<span class="sr-only"> {{ photo.caption }}</span>
             </button>
           </div>
         </li>

@@ -6,6 +6,7 @@ import { sendOrderConfirmation } from '../email.ts';
 import { getUser } from '../auth.ts';
 import { rateLimit } from '../rate-limit.ts';
 import { logError } from '../error-log.ts';
+import { readId } from '../ids.ts';
 
 const router = Router();
 
@@ -84,7 +85,8 @@ router.get('/info', async (req, res) => {
 
   // to_char keeps the date as text, so it doesn't shift time zones
   const closedResult = await pool.query(
-    "SELECT to_char(closed_date, 'YYYY-MM-DD') AS date FROM closed_days WHERE closed_date >= CURRENT_DATE ORDER BY closed_date",
+    "SELECT to_char(closed_date, 'YYYY-MM-DD') AS date FROM closed_days WHERE closed_date >= $1 ORDER BY closed_date",
+    [todayString()],
   );
 
   res.json({
@@ -117,6 +119,9 @@ router.post('/', rateLimit(20, 10), async (req, res) => {
   }
   if (!Array.isArray(items) || items.length === 0 || items.length > 30) {
     return fail('Your cart is empty.');
+  }
+  if (!items.every((line) => typeof line === 'object' && line !== null)) {
+    return fail('Please check your cart.');
   }
 
   // Pickup day
@@ -157,7 +162,7 @@ router.post('/', rateLimit(20, 10), async (req, res) => {
 
   // Look up the real items and options. Prices from the browser are never trusted.
   const lines: OrderLine[] = items;
-  const menuItemIds = lines.map((line) => Number(line.menuItemId));
+  const menuItemIds = lines.map((line) => readId(line.menuItemId));
 
   const menuResult = await pool.query(
     'SELECT * FROM menu_items WHERE id = ANY($1) AND is_active = TRUE',
@@ -173,7 +178,7 @@ router.post('/', rateLimit(20, 10), async (req, res) => {
   let cakeCount = 0;
 
   for (const line of lines) {
-    const menuItem = menuResult.rows.find((row) => row.id === Number(line.menuItemId));
+    const menuItem = menuResult.rows.find((row) => row.id === readId(line.menuItemId));
     if (!menuItem) {
       return fail('An item in your cart is no longer on the menu.');
     }

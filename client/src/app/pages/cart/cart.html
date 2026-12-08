@@ -17,7 +17,7 @@
               <p class="text-sm text-stone-500">Message: "{{ line.cakeMessage }}"</p>
             }
             <button type="button" (click)="cart.remove($index)" class="mt-2 text-sm underline">
-              Remove
+              Remove<span class="sr-only"> {{ line.name }}</span>
             </button>
           </div>
           <p class="font-medium">{{ line.unitPrice * line.quantity | currency }}</p>

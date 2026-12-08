@@ -28,7 +28,7 @@
   <p role="alert" class="mt-4 text-red-700">{{ error() }}</p>
 }
 @if (warning()) {
-  <p class="mt-4 rounded bg-amber-50 p-3 text-sm text-amber-900">{{ warning() }}</p>
+  <p role="status" class="mt-4 rounded bg-amber-50 p-3 text-sm text-amber-900">{{ warning() }}</p>
 }
 
 <ul class="mt-6 divide-y divide-stone-200">
@@ -40,7 +40,9 @@
           <p class="text-sm text-stone-500">{{ day.reason }}</p>
         }
       </div>
-      <button type="button" (click)="remove(day)" class="text-sm underline">Reopen</button>
+      <button type="button" (click)="remove(day)" class="text-sm underline">
+        Reopen<span class="sr-only"> {{ formatDate(day.date) }}</span>
+      </button>
     </li>
   } @empty {
     <li class="py-3 text-stone-600">No closed days coming up.</li>

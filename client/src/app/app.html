@@ -14,17 +14,19 @@
     <a routerLink="/menu" class="font-display text-xl font-semibold">Happy Accident Bakery</a>
 
     <div class="flex items-center gap-5 text-sm">
-      <a routerLink="/menu" routerLinkActive="font-semibold" class="py-2">Menu</a>
-      <a routerLink="/gallery" routerLinkActive="font-semibold" class="py-2">Gallery</a>
+      <a routerLink="/menu" routerLinkActive="font-semibold" ariaCurrentWhenActive="page" class="py-2">Menu</a>
+      <a routerLink="/gallery" routerLinkActive="font-semibold" ariaCurrentWhenActive="page" class="py-2">Gallery</a>
       @if (auth.user()?.role === 'staff') {
-        <a routerLink="/staff" routerLinkActive="font-semibold" class="py-2">Staff</a>
+        <a routerLink="/staff" routerLinkActive="font-semibold" ariaCurrentWhenActive="page" class="py-2">Staff</a>
       } @else if (auth.user()) {
-        <a routerLink="/account" routerLinkActive="font-semibold" class="py-2">Account</a>
+        <a routerLink="/account" routerLinkActive="font-semibold" ariaCurrentWhenActive="page" class="py-2">Account</a>
       } @else {
-        <a routerLink="/login" routerLinkActive="font-semibold" class="py-2">Log in</a>
+        <a routerLink="/login" routerLinkActive="font-semibold" ariaCurrentWhenActive="page" class="py-2">Log in</a>
       }
       <a
         routerLink="/cart"
+        ariaCurrentWhenActive="page"
+        routerLinkActive
         class="rounded-full bg-stone-900 px-3 py-1 text-stone-50 hover:bg-stone-700"
       >
         Cart{{ cart.count() > 0 ? ' · ' + cart.count() : '' }}

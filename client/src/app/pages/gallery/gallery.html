@@ -1,12 +1,11 @@
 <main class="mx-auto max-w-5xl px-4 py-10">
   <h1 class="text-3xl font-semibold">Gallery</h1>
 
-  <div class="mt-6 flex gap-6 border-b border-stone-200" role="tablist">
+  <div class="mt-6 flex gap-6 border-b border-stone-200">
     @for (t of tabs; track t.key) {
       <button
         type="button"
-        role="tab"
-        [attr.aria-selected]="tab() === t.key"
+        [attr.aria-pressed]="tab() === t.key"
         (click)="tab.set(t.key)"
         class="-mb-px border-b-2 pb-2"
         [class.border-stone-900]="tab() === t.key"
@@ -28,7 +27,7 @@
           class="aspect-square w-full rounded object-cover"
         />
         @if (photo.caption) {
-          <p class="mt-2 text-sm text-stone-600">{{ photo.caption }}</p>
+          <p class="mt-2 text-sm text-stone-600" aria-hidden="true">{{ photo.caption }}</p>
         }
       </li>
     } @empty {

@@ -56,6 +56,9 @@ function readCookie(req: Request, name: string) {
 export async function startSession(res: Response, userId: number) {
   const token = crypto.randomBytes(32).toString('hex');
 
+  // Clean up old logins so the sessions table doesn't grow forever
+  await pool.query('DELETE FROM sessions WHERE expires_at < NOW()');
+
   await pool.query(
     `INSERT INTO sessions (token_hash, user_id, expires_at)
      VALUES ($1, $2, NOW() + INTERVAL '${SESSION_DAYS} days')`,

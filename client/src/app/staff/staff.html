@@ -1,19 +1,22 @@
-<div class="mx-auto max-w-5xl px-4 py-6">
-  <nav class="flex items-center gap-6 border-b border-stone-200 pb-3 text-sm">
+<main class="mx-auto max-w-5xl px-4 py-6">
+  <nav
+    aria-label="Staff"
+    class="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-stone-200 pb-3 text-sm"
+  >
     <a
       routerLink="/staff"
-      routerLinkActive="font-semibold"
+      routerLinkActive="font-semibold" ariaCurrentWhenActive="page"
       [routerLinkActiveOptions]="{ exact: true }"
       >Orders</a
     >
-    <a routerLink="/staff/menu" routerLinkActive="font-semibold">Menu</a>
-    <a routerLink="/staff/photos" routerLinkActive="font-semibold">Photos</a>
-    <a routerLink="/staff/closed-days" routerLinkActive="font-semibold">Closed days</a>
-    <a routerLink="/staff/settings" routerLinkActive="font-semibold">Settings</a>
-    <a routerLink="/staff/reports" routerLinkActive="font-semibold">Reports</a>
-    <a routerLink="/staff/errors" routerLinkActive="font-semibold">Errors</a>
+    <a routerLink="/staff/menu" routerLinkActive="font-semibold" ariaCurrentWhenActive="page">Menu</a>
+    <a routerLink="/staff/photos" routerLinkActive="font-semibold" ariaCurrentWhenActive="page">Photos</a>
+    <a routerLink="/staff/closed-days" routerLinkActive="font-semibold" ariaCurrentWhenActive="page">Closed days</a>
+    <a routerLink="/staff/settings" routerLinkActive="font-semibold" ariaCurrentWhenActive="page">Settings</a>
+    <a routerLink="/staff/reports" routerLinkActive="font-semibold" ariaCurrentWhenActive="page">Reports</a>
+    <a routerLink="/staff/errors" routerLinkActive="font-semibold" ariaCurrentWhenActive="page">Errors</a>
     <button type="button" (click)="logout()" class="ml-auto underline">Log out</button>
   </nav>
 
   <router-outlet />
-</div>
+</main>

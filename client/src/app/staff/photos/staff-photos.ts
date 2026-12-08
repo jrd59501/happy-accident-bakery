@@ -43,6 +43,11 @@ export class StaffPhotos {
       this.error.set('Please choose a photo.');
       return;
     }
+    // The description is the photo's alt text for screen readers
+    if (!this.caption().trim()) {
+      this.error.set('Please describe the photo.');
+      return;
+    }
     this.error.set('');
     this.uploading.set(true);
 

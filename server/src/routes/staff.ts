@@ -5,6 +5,7 @@ import { cancelOrder } from '../refunds.ts';
 import { sendCancellation, sendReadyForPickup } from '../email.ts';
 import { savePhoto, deletePhoto } from '../uploads.ts';
 import { logError, readErrors } from '../error-log.ts';
+import { readId } from '../ids.ts';
 
 const router = Router();
 
@@ -81,7 +82,7 @@ const ALLOWED_MOVES: Record<string, string[]> = {
 
 // PATCH /api/staff/orders/5/status  { status: 'ready' }
 router.patch('/orders/:id/status', async (req, res) => {
-  const orderId = Number(req.params.id);
+  const orderId = readId(req.params.id);
   const newStatus = String(req.body?.status ?? '');
 
   const allowedFrom = ALLOWED_MOVES[newStatus];
@@ -111,7 +112,7 @@ router.patch('/orders/:id/status', async (req, res) => {
 // POST /api/staff/orders/5/cancel  { refund: true }
 // Staff can cancel any time, with or without a refund
 router.post('/orders/:id/cancel', async (req, res) => {
-  const orderId = Number(req.params.id);
+  const orderId = readId(req.params.id);
   const refund = req.body?.refund === true;
 
   let refundAmount = 0;
@@ -233,7 +234,7 @@ router.put('/menu/:id', async (req, res) => {
      SET name = $1, description = $2, category = $3, base_price = $4, allergens = $5,
          is_custom_cake = $6, is_sold_out = $7, is_active = $8
      WHERE id = $9`,
-    [...(checked.values ?? []), Number(req.params.id)],
+    [...(checked.values ?? []), readId(req.params.id)],
   );
   if (result.rowCount === 0) {
     return res.status(404).json({ error: 'Item not found.' });
@@ -285,7 +286,7 @@ router.post('/closed-days', async (req, res) => {
 
 // DELETE /api/staff/closed-days/5
 router.delete('/closed-days/:id', async (req, res) => {
-  await pool.query('DELETE FROM closed_days WHERE id = $1', [Number(req.params.id)]);
+  await pool.query('DELETE FROM closed_days WHERE id = $1', [readId(req.params.id)]);
   res.json({ ok: true });
 });
 
@@ -389,6 +390,10 @@ router.post('/photos', async (req, res) => {
   if (!TABS.includes(tab)) {
     return res.status(400).json({ error: 'Please pick a gallery tab.' });
   }
+  // The description is also the photo's alt text, read out by screen readers
+  if (caption === '') {
+    return res.status(400).json({ error: 'Please describe the photo.' });
+  }
 
   const saved = await savePhoto(req.body?.image);
   if (saved.error) {
@@ -397,7 +402,7 @@ router.post('/photos', async (req, res) => {
 
   const result = await pool.query(
     'INSERT INTO gallery_photos (tab, image_url, caption) VALUES ($1, $2, $3) RETURNING id',
-    [tab, saved.url, caption || null],
+    [tab, saved.url, caption],
   );
   res.status(201).json({ id: result.rows[0].id });
 });
@@ -405,7 +410,7 @@ router.post('/photos', async (req, res) => {
 // DELETE /api/staff/photos/5: removes the photo and its file
 router.delete('/photos/:id', async (req, res) => {
   const result = await pool.query('DELETE FROM gallery_photos WHERE id = $1 RETURNING image_url', [
-    Number(req.params.id),
+    readId(req.params.id),
   ]);
   if (result.rows.length > 0) {
     await deletePhoto(result.rows[0].image_url);

@@ -137,7 +137,9 @@
           />
         </td>
         <td class="py-2 text-right">
-          <button type="button" (click)="startEdit(item)" class="underline">Edit</button>
+          <button type="button" (click)="startEdit(item)" class="underline">
+            Edit<span class="sr-only"> {{ item.name }}</span>
+          </button>
         </td>
       </tr>
     }

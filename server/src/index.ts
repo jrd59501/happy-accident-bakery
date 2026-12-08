@@ -36,7 +36,7 @@ app.use('/api', (req, res, next) => {
   const origin = req.headers.origin;
   const changesThings = !['GET', 'HEAD', 'OPTIONS'].includes(req.method);
 
-  if (changesThings && origin && new URL(origin).host !== req.headers.host) {
+  if (changesThings && origin && hostOf(origin) !== req.headers.host) {
     return res.status(403).json({ error: 'Requests must come from the bakery website.' });
   }
   next();
@@ -106,6 +106,15 @@ app.use(
 process.on('unhandledRejection', (error) => {
   logError(error);
 });
+
+// "https://site.com" -> "site.com". Browsers send "null" from some pages, which isn't a URL.
+function hostOf(origin: string) {
+  try {
+    return new URL(origin).host;
+  } catch {
+    return '';
+  }
+}
 
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);

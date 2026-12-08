@@ -22,10 +22,19 @@ export class App {
   hours = signal('');
 
   constructor() {
-    // Clear the error bar when the visitor goes to another page
+    let firstPage = true;
+
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
+        // Clear the error bar when the visitor goes to another page
         this.banner.clear();
+
+        // Screen readers don't notice when Angular swaps pages, so move focus
+        // to the new page. Skipped on the first page so it starts at the top like any site.
+        if (!firstPage) {
+          document.getElementById('main')?.focus({ preventScroll: true });
+        }
+        firstPage = false;
       }
     });
 
