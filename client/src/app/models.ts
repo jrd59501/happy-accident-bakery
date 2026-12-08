@@ -182,3 +182,12 @@ export interface Report {
   byDay: { date: string; orders: number; sales: number }[];
   topItems: { name: string; quantity: number; sales: number }[];
 }
+
+// One server error from errors.log, for Staff > Errors
+export interface ErrorEntry {
+  time: string;
+  method: string;
+  path: string;
+  message: string;
+  stack?: string;
+}

@@ -20,6 +20,7 @@ export class Item {
   Number = Number;
 
   item = signal<MenuItem | null>(null);
+  notFound = signal(false);
   quantity = signal(1);
   cakeMessage = signal('');
 
@@ -55,17 +56,25 @@ export class Item {
     // Gets the id from the address, like /menu/5
     const id = Number(this.route.snapshot.paramMap.get('id'));
 
-    this.menuService.getItem(id).subscribe((item) => {
-      this.item.set(item);
+    this.menuService.getItem(id).subscribe({
+      next: (item) => {
+        this.item.set(item);
 
-      // Start with the first option in each group picked
-      const firstPicks: Record<string, number> = {};
-      for (const option of item.options) {
-        if (!(option.group_name in firstPicks)) {
-          firstPicks[option.group_name] = option.id;
+        // Start with the first option in each group picked
+        const firstPicks: Record<string, number> = {};
+        for (const option of item.options) {
+          if (!(option.group_name in firstPicks)) {
+            firstPicks[option.group_name] = option.id;
+          }
         }
-      }
-      this.selected.set(firstPicks);
+        this.selected.set(firstPicks);
+      },
+      // A bad or hidden item id, like /menu/999
+      error: (err) => {
+        if (err.status === 404) {
+          this.notFound.set(true);
+        }
+      },
     });
   }
 

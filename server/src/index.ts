@@ -12,6 +12,7 @@ import galleryRouter from './routes/gallery.ts';
 import { UPLOAD_FOLDER } from './uploads.ts';
 import { requireStaff } from './auth.ts';
 import { rateLimit } from './rate-limit.ts';
+import { logError } from './error-log.ts';
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -27,6 +28,19 @@ app.use(helmet());
 
 // Every IP gets 300 API requests per 15 minutes. Stops scripts from flooding the server.
 app.use('/api', rateLimit(300, 15));
+
+// Requests that change things (POST, PUT, PATCH, DELETE) must come from this site.
+// Browsers always send an Origin header with these, so another website can't
+// submit a form that uses a logged-in staff member's cookie.
+app.use('/api', (req, res, next) => {
+  const origin = req.headers.origin;
+  const changesThings = !['GET', 'HEAD', 'OPTIONS'].includes(req.method);
+
+  if (changesThings && origin && new URL(origin).host !== req.headers.host) {
+    return res.status(403).json({ error: 'Requests must come from the bakery website.' });
+  }
+  next();
+});
 
 // Photo uploads are sent as JSON with the image inside, so they need a bigger limit.
 // The staff check runs first, so only staff can send big requests.
@@ -80,13 +94,18 @@ if (existsSync(CLIENT_FOLDER)) {
   });
 }
 
-// If a route crashes, log the details here but don't send them to the browser
+// If a route crashes, save the details to errors.log but don't send them to the browser
 app.use(
   (error: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
-    console.error(error);
+    logError(error, req);
     res.status(500).json({ error: 'Something went wrong. Please try again.' });
   },
 );
+
+// Errors outside of a request (like a failed background email) get saved too
+process.on('unhandledRejection', (error) => {
+  logError(error);
+});
 
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);

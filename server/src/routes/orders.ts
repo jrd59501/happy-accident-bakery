@@ -5,6 +5,7 @@ import { sendCancellation } from '../email.ts';
 import { requireLogin } from '../auth.ts';
 import { cancelOrder } from '../refunds.ts';
 import { rateLimit } from '../rate-limit.ts';
+import { logError } from '../error-log.ts';
 
 const router = Router();
 
@@ -165,7 +166,7 @@ router.post('/cancel/:token', rateLimit(10, 15), async (req, res) => {
   }
 
   sendCancellation(orderId, refundAmount).catch((error) => {
-    console.error('Cancellation email failed:', error);
+    logError(error);
   });
 
   res.json({ refunded: refundAmount });

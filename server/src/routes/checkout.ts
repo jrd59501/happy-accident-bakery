@@ -5,6 +5,7 @@ import stripe from '../stripe.ts';
 import { sendOrderConfirmation } from '../email.ts';
 import { getUser } from '../auth.ts';
 import { rateLimit } from '../rate-limit.ts';
+import { logError } from '../error-log.ts';
 
 const router = Router();
 
@@ -419,7 +420,7 @@ router.get('/confirm', async (req, res) => {
       // If the email fails, the customer still sees their confirmation page.
       if (justPaid) {
         sendOrderConfirmation(orderId).catch((error) => {
-          console.error('Confirmation email failed:', error);
+          logError(error);
         });
       }
     }

@@ -1,8 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from './services/auth.service';
 import { CartService } from './services/cart.service';
 import { CheckoutService } from './services/checkout.service';
+import { ErrorBannerService } from './services/error-banner.service';
 import { formatTime } from './format';
 
 @Component({
@@ -14,11 +15,20 @@ export class App {
   auth = inject(AuthService);
   cart = inject(CartService);
   private checkoutService = inject(CheckoutService);
+  private router = inject(Router);
+  banner = inject(ErrorBannerService);
 
   // Open hours for the footer, like "Tue–Sat, 7:00 AM–2:00 PM"
   hours = signal('');
 
   constructor() {
+    // Clear the error bar when the visitor goes to another page
+    this.router.events.subscribe((event) => {
+      if (event instanceof NavigationEnd) {
+        this.banner.clear();
+      }
+    });
+
     // Find out if someone is already logged in (from an earlier visit)
     this.auth.loadUser().subscribe();
 

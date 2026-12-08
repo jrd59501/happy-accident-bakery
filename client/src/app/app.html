@@ -33,6 +33,17 @@
   </nav>
 </header>
 
+@if (banner.message()) {
+  <div role="alert" class="border-b border-red-200 bg-red-50">
+    <div
+      class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 text-sm text-red-800"
+    >
+      <p>{{ banner.message() }}</p>
+      <button type="button" (click)="banner.clear()" class="shrink-0 underline">Dismiss</button>
+    </div>
+  </div>
+}
+
 <div id="main" tabindex="-1" class="outline-none">
   <router-outlet />
 </div>

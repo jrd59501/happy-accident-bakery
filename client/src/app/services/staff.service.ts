@@ -1,7 +1,15 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { ClosedDay, MenuItem, MenuItemForm, Report, Settings, StaffOrder } from '../models';
+import {
+  ClosedDay,
+  ErrorEntry,
+  MenuItem,
+  MenuItemForm,
+  Report,
+  Settings,
+  StaffOrder,
+} from '../models';
 
 @Injectable({ providedIn: 'root' })
 export class StaffService {
@@ -77,5 +85,11 @@ export class StaffService {
 
   getReport(from: string, to: string): Observable<Report> {
     return this.http.get<Report>('/api/staff/reports', { params: { from, to } });
+  }
+
+  // ---------- Errors ----------
+
+  getErrors(): Observable<ErrorEntry[]> {
+    return this.http.get<ErrorEntry[]>('/api/staff/errors');
   }
 }

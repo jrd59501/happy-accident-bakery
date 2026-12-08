@@ -6,6 +6,8 @@ import { Checkout } from './pages/checkout/checkout';
 import { OrderConfirmed } from './pages/order-confirmed/order-confirmed';
 import { Cancel } from './pages/cancel/cancel';
 import { Login } from './pages/login/login';
+import { NotFound } from './pages/not-found/not-found';
+import { StaffErrors } from './staff/errors/staff-errors';
 import { Account } from './pages/account/account';
 import { Staff } from './staff/staff';
 import { StaffOrders } from './staff/orders/staff-orders';
@@ -53,6 +55,9 @@ export const routes: Routes = [
       },
       { path: 'settings', component: StaffSettings, title: 'Settings · Happy Accident Bakery' },
       { path: 'reports', component: StaffReports, title: 'Reports · Happy Accident Bakery' },
+      { path: 'errors', component: StaffErrors, title: 'Errors · Happy Accident Bakery' },
     ],
   },
+  // Anything else
+  { path: '**', component: NotFound, title: 'Page not found · Happy Accident Bakery' },
 ];

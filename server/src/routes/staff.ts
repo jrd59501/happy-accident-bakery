@@ -4,6 +4,7 @@ import { requireStaff } from '../auth.ts';
 import { cancelOrder } from '../refunds.ts';
 import { sendCancellation, sendReadyForPickup } from '../email.ts';
 import { savePhoto, deletePhoto } from '../uploads.ts';
+import { logError, readErrors } from '../error-log.ts';
 
 const router = Router();
 
@@ -100,7 +101,7 @@ router.patch('/orders/:id/status', async (req, res) => {
   // Tell the customer their order is ready
   if (newStatus === 'ready') {
     sendReadyForPickup(orderId).catch((error) => {
-      console.error('Ready email failed:', error);
+      logError(error);
     });
   }
 
@@ -144,7 +145,7 @@ router.post('/orders/:id/cancel', async (req, res) => {
   }
 
   sendCancellation(orderId, refundAmount).catch((error) => {
-    console.error('Cancellation email failed:', error);
+    logError(error);
   });
 
   res.json({ refunded: refundAmount });
@@ -483,6 +484,13 @@ router.get('/reports', async (req, res) => {
       sales: Number(row.sales),
     })),
   });
+});
+
+// ---------- Errors ----------
+
+// GET /api/staff/errors: the 50 newest server errors
+router.get('/errors', async (req, res) => {
+  res.json(await readErrors(50));
 });
 
 export default router;
