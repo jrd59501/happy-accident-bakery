@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import pg from 'pg';
 import pool from '../db.ts';
-import stripe from '../stripe.ts';
 import { sendCancellation } from '../email.ts';
 import { requireLogin } from '../auth.ts';
+import { cancelOrder } from '../refunds.ts';
 
 const router = Router();
 
@@ -149,26 +149,8 @@ router.post('/cancel/:token', async (req, res) => {
       return res.status(400).json({ error: reason });
     }
 
-    const paymentResult = await client.query(
-      "SELECT stripe_id FROM payments WHERE order_id = $1 AND type = 'charge'",
-      [order.id]
-    );
-    if (paymentResult.rows.length === 0) {
-      await client.query('ROLLBACK');
-      return res.status(400).json({ error: 'No payment found for this order.' });
-    }
-
     // Full refund back to the card
-    const refund = await stripe.refunds.create({
-      payment_intent: paymentResult.rows[0].stripe_id,
-    });
-    refundAmount = refund.amount / 100;
-
-    await client.query(
-      "INSERT INTO payments (order_id, type, amount, stripe_id) VALUES ($1, 'refund', $2, $3)",
-      [order.id, refundAmount, refund.id]
-    );
-    await client.query("UPDATE orders SET status = 'canceled' WHERE id = $1", [order.id]);
+    refundAmount = await cancelOrder(client, order.id, true);
 
     await client.query('COMMIT');
     orderId = order.id;

@@ -116,3 +116,22 @@ export interface MyOrder {
   pickupTime: string;
   cancelToken: string;
 }
+
+// One order on the staff orders page
+export interface StaffOrder {
+  orderId: number;
+  customerName: string;
+  email: string;
+  phone: string;
+  status: string;
+  total: number;
+  refunded: number;
+  specialRequests: string;
+  pickupTime: string;
+  items: {
+    name: string;
+    options: { group: string; name: string }[];
+    quantity: number;
+    cakeMessage: string | null;
+  }[];
+}

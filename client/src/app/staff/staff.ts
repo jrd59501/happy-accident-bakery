@@ -1,9 +1,11 @@
 import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../auth.service';
 
+// The staff area: a sub-menu on top, and the chosen staff page below it
 @Component({
   selector: 'app-staff',
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './staff.html',
 })
 export class Staff {

@@ -8,6 +8,7 @@ import { Cancel } from './cancel/cancel';
 import { Login } from './login/login';
 import { Account } from './account/account';
 import { Staff } from './staff/staff';
+import { StaffOrders } from './staff-orders/staff-orders';
 import { loginGuard, staffGuard } from './auth.guards';
 
 export const routes: Routes = [
@@ -20,5 +21,10 @@ export const routes: Routes = [
   { path: 'cancel/:token', component: Cancel },
   { path: 'login', component: Login },
   { path: 'account', component: Account, canActivate: [loginGuard] },
-  { path: 'staff', component: Staff, canActivate: [staffGuard] },
+  {
+    path: 'staff',
+    component: Staff,
+    canActivate: [staffGuard],
+    children: [{ path: '', component: StaffOrders }],
+  },
 ];

@@ -14,3 +14,10 @@ export function formatDate(date: string) {
     day: 'numeric',
   });
 }
+
+// Adds days to a date like "2026-12-08" (use -1 to go back a day)
+export function addDays(date: string, days: number) {
+  const result = new Date(date + 'T00:00:00Z');
+  result.setUTCDate(result.getUTCDate() + days);
+  return result.toISOString().slice(0, 10);
+}

@@ -4,6 +4,7 @@ import menuRouter from './routes/menu.ts';
 import checkoutRouter from './routes/checkout.ts';
 import ordersRouter from './routes/orders.ts';
 import authRouter from './routes/auth.ts';
+import staffRouter from './routes/staff.ts';
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -28,6 +29,9 @@ app.use('/api/orders', ordersRouter);
 
 // Logins: staff and customer accounts
 app.use('/api/auth', authRouter);
+
+// Staff pages (every route checks for a staff login)
+app.use('/api/staff', staffRouter);
 
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);
