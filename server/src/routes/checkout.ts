@@ -2,6 +2,7 @@ import { Router } from 'express';
 import crypto from 'node:crypto';
 import pool from '../db.ts';
 import stripe from '../stripe.ts';
+import { sendOrderConfirmation } from '../email.ts';
 
 const router = Router();
 
@@ -381,6 +382,8 @@ router.get('/confirm', async (req, res) => {
     const session = await stripe.checkout.sessions.retrieve(sessionId);
 
     if (session.payment_status === 'paid') {
+      let justPaid = false;
+
       const client = await pool.connect();
       try {
         await client.query('BEGIN');
@@ -392,6 +395,7 @@ router.get('/confirm', async (req, res) => {
           [orderId]
         );
         if (updated.rowCount === 1) {
+          justPaid = true;
           await client.query(
             "INSERT INTO payments (order_id, type, amount, stripe_id) VALUES ($1, 'charge', $2, $3)",
             [orderId, (session.amount_total ?? 0) / 100, String(session.payment_intent)]
@@ -404,6 +408,14 @@ router.get('/confirm', async (req, res) => {
         throw error;
       } finally {
         client.release();
+      }
+
+      // Only email the first time it's marked paid, not on every refresh.
+      // If the email fails, the customer still sees their confirmation page.
+      if (justPaid) {
+        sendOrderConfirmation(orderId).catch((error) => {
+          console.error('Confirmation email failed:', error);
+        });
       }
     }
   }
