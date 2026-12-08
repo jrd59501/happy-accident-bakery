@@ -38,14 +38,14 @@ router.get('/orders', async (req, res) => {
      FROM orders o
      WHERE o.pickup_date = $1 AND o.status <> 'pending'
      ORDER BY o.pickup_time, o.id`,
-    [date]
+    [date],
   );
 
   const orderIds = ordersResult.rows.map((row) => row.id);
   const itemsResult = await pool.query(
     `SELECT order_id, item_name, options, quantity, cake_message
      FROM order_items WHERE order_id = ANY($1) ORDER BY id`,
-    [orderIds]
+    [orderIds],
   );
 
   res.json(
@@ -67,7 +67,7 @@ router.get('/orders', async (req, res) => {
           quantity: item.quantity,
           cakeMessage: item.cake_message,
         })),
-    }))
+    })),
   );
 });
 
@@ -91,7 +91,7 @@ router.patch('/orders/:id/status', async (req, res) => {
   // Only changes the order if its current status allows the move
   const result = await pool.query(
     'UPDATE orders SET status = $1 WHERE id = $2 AND status = ANY($3) RETURNING id',
-    [newStatus, orderId, allowedFrom]
+    [newStatus, orderId, allowedFrom],
   );
   if (result.rowCount === 0) {
     return res.status(400).json({ error: "This order can't be changed to that status." });
@@ -163,7 +163,7 @@ router.get('/menu', async (req, res) => {
     itemsResult.rows.map((item) => ({
       ...item,
       options: optionsResult.rows.filter((option) => option.menu_item_id === item.id),
-    }))
+    })),
   );
 });
 
@@ -215,7 +215,7 @@ router.post('/menu', async (req, res) => {
        (name, description, category, base_price, allergens, is_custom_cake, is_sold_out, is_active)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
      RETURNING id`,
-    checked.values
+    checked.values,
   );
   res.status(201).json({ id: result.rows[0].id });
 });
@@ -232,7 +232,7 @@ router.put('/menu/:id', async (req, res) => {
      SET name = $1, description = $2, category = $3, base_price = $4, allergens = $5,
          is_custom_cake = $6, is_sold_out = $7, is_active = $8
      WHERE id = $9`,
-    [...(checked.values ?? []), Number(req.params.id)]
+    [...(checked.values ?? []), Number(req.params.id)],
   );
   if (result.rowCount === 0) {
     return res.status(404).json({ error: 'Item not found.' });
@@ -248,7 +248,7 @@ router.get('/closed-days', async (req, res) => {
     `SELECT id, to_char(closed_date, 'YYYY-MM-DD') AS date, reason
      FROM closed_days
      WHERE closed_date >= (NOW() AT TIME ZONE 'America/New_York')::date
-     ORDER BY closed_date`
+     ORDER BY closed_date`,
   );
   res.json(result.rows);
 });
@@ -256,7 +256,9 @@ router.get('/closed-days', async (req, res) => {
 // POST /api/staff/closed-days  { date: '2026-12-31', reason: "New Year's Eve" }
 router.post('/closed-days', async (req, res) => {
   const date = String(req.body?.date ?? '');
-  const reason = String(req.body?.reason ?? '').trim().slice(0, 100);
+  const reason = String(req.body?.reason ?? '')
+    .trim()
+    .slice(0, 100);
 
   if (!isRealDate(date)) {
     return res.status(400).json({ error: 'Please pick a day.' });
@@ -266,16 +268,16 @@ router.post('/closed-days', async (req, res) => {
     `INSERT INTO closed_days (closed_date, reason) VALUES ($1, $2)
      ON CONFLICT (closed_date) DO NOTHING
      RETURNING id`,
-    [date, reason || null]
+    [date, reason || null],
   );
   if (result.rowCount === 0) {
-    return res.status(400).json({ error: "That day is already closed." });
+    return res.status(400).json({ error: 'That day is already closed.' });
   }
 
   // Closing a day doesn't cancel orders, so warn staff about any already booked
   const booked = await pool.query(
     "SELECT COUNT(*) AS count FROM orders WHERE pickup_date = $1 AND status IN ('paid', 'ready')",
-    [date]
+    [date],
   );
   res.status(201).json({ id: result.rows[0].id, bookedOrders: Number(booked.rows[0].count) });
 });
@@ -328,8 +330,13 @@ router.put('/settings', async (req, res) => {
     return res.status(400).json({ error: 'Pick at least one open day.' });
   }
   const timePattern = /^\d{2}:\d{2}$/;
-  if (typeof openTime !== 'string' || typeof closeTime !== 'string' ||
-      !timePattern.test(openTime) || !timePattern.test(closeTime) || openTime >= closeTime) {
+  if (
+    typeof openTime !== 'string' ||
+    typeof closeTime !== 'string' ||
+    !timePattern.test(openTime) ||
+    !timePattern.test(closeTime) ||
+    openTime >= closeTime
+  ) {
     return res.status(400).json({ error: 'Opening time must be before closing time.' });
   }
 
@@ -374,7 +381,9 @@ const TABS = ['food', 'bakery', 'custom_cakes'];
 // POST /api/staff/photos  { tab: 'food', caption: '...', image: 'data:image/jpeg;base64,...' }
 router.post('/photos', async (req, res) => {
   const tab = String(req.body?.tab ?? '');
-  const caption = String(req.body?.caption ?? '').trim().slice(0, 200);
+  const caption = String(req.body?.caption ?? '')
+    .trim()
+    .slice(0, 200);
 
   if (!TABS.includes(tab)) {
     return res.status(400).json({ error: 'Please pick a gallery tab.' });
@@ -387,7 +396,7 @@ router.post('/photos', async (req, res) => {
 
   const result = await pool.query(
     'INSERT INTO gallery_photos (tab, image_url, caption) VALUES ($1, $2, $3) RETURNING id',
-    [tab, saved.url, caption || null]
+    [tab, saved.url, caption || null],
   );
   res.status(201).json({ id: result.rows[0].id });
 });
@@ -422,7 +431,7 @@ router.get('/reports', async (req, res) => {
      FROM payments p
      JOIN orders o ON o.id = p.order_id
      WHERE o.pickup_date BETWEEN $1 AND $2`,
-    [from, to]
+    [from, to],
   );
 
   // Orders that weren't canceled, and the tax on them
@@ -431,7 +440,7 @@ router.get('/reports', async (req, res) => {
      FROM orders
      WHERE pickup_date BETWEEN $1 AND $2
        AND status NOT IN ('pending', 'canceled')`,
-    [from, to]
+    [from, to],
   );
 
   const byDayResult = await pool.query(
@@ -441,7 +450,7 @@ router.get('/reports', async (req, res) => {
        AND status NOT IN ('pending', 'canceled')
      GROUP BY pickup_date
      ORDER BY pickup_date`,
-    [from, to]
+    [from, to],
   );
 
   const topItemsResult = await pool.query(
@@ -454,7 +463,7 @@ router.get('/reports', async (req, res) => {
      GROUP BY oi.item_name
      ORDER BY quantity DESC, sales DESC
      LIMIT 10`,
-    [from, to]
+    [from, to],
   );
 
   const money = moneyResult.rows[0];

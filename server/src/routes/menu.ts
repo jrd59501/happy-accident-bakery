@@ -6,7 +6,7 @@ const router = Router();
 // GET /api/menu: every item that isn't hidden, with its options
 router.get('/', async (req, res) => {
   const itemsResult = await pool.query(
-    'SELECT * FROM menu_items WHERE is_active = TRUE ORDER BY category, name'
+    'SELECT * FROM menu_items WHERE is_active = TRUE ORDER BY category, name',
   );
   const optionsResult = await pool.query('SELECT * FROM item_options ORDER BY id');
 
@@ -27,7 +27,7 @@ router.get('/:id', async (req, res) => {
   // $1 is a placeholder, so the id is never pasted into the SQL (stops SQL injection)
   const itemResult = await pool.query(
     'SELECT * FROM menu_items WHERE id = $1 AND is_active = TRUE',
-    [id]
+    [id],
   );
 
   if (itemResult.rows.length === 0) {
@@ -36,7 +36,7 @@ router.get('/:id', async (req, res) => {
 
   const optionsResult = await pool.query(
     'SELECT * FROM item_options WHERE menu_item_id = $1 ORDER BY id',
-    [id]
+    [id],
   );
 
   res.json({ ...itemResult.rows[0], options: optionsResult.rows });

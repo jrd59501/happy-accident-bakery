@@ -2,8 +2,9 @@ import { appendFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import pool from './db.ts';
 
-// For this project, emails are written to server/logs/emails.log instead of really sent
-const LOG_FOLDER = path.join(import.meta.dirname, '..', 'logs');
+// For this project, emails are written to emails.log instead of really sent.
+// On Azure, LOG_DIR points to storage that survives redeploys. Locally it's server/logs.
+const LOG_FOLDER = process.env.LOG_DIR || path.join(import.meta.dirname, '..', 'logs');
 const LOG_FILE = path.join(LOG_FOLDER, 'emails.log');
 
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:4200';
@@ -34,11 +35,11 @@ async function getOrder(orderId: number) {
             to_char(pickup_date, 'FMDay, FMMonth FMDD') AS pickup_day,
             to_char(pickup_time, 'FMHH12:MI AM') AS pickup_at
      FROM orders WHERE id = $1`,
-    [orderId]
+    [orderId],
   );
   const itemsResult = await pool.query(
     'SELECT item_name, options, quantity, cake_message FROM order_items WHERE order_id = $1 ORDER BY id',
-    [orderId]
+    [orderId],
   );
 
   // One line per item, like "1 x Custom Celebration Cake (9 inch, Red Velvet)"
@@ -62,7 +63,7 @@ export async function sendOrderConfirmation(orderId: number) {
   const { order, itemLines } = await getOrder(orderId);
 
   const noticeResult = await pool.query(
-    "SELECT value FROM settings WHERE key = 'cake_notice_days'"
+    "SELECT value FROM settings WHERE key = 'cake_notice_days'",
   );
   const cakeNoticeDays = noticeResult.rows[0].value;
 

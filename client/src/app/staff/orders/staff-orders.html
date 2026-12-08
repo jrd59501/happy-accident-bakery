@@ -1,0 +1,134 @@
+<div class="mt-6 flex flex-wrap items-center gap-3">
+  <h1 class="mr-auto text-2xl font-semibold">{{ date() ? formatDate(date()) : '' }}</h1>
+  <button type="button" (click)="moveDay(-1)" class="rounded border border-stone-300 px-3 py-1">
+    Previous
+  </button>
+  <input
+    type="date"
+    aria-label="Pickup day"
+    [value]="date()"
+    (change)="showDay($any($event.target).value)"
+    class="rounded border border-stone-300 px-2 py-1"
+  />
+  <button type="button" (click)="moveDay(1)" class="rounded border border-stone-300 px-3 py-1">
+    Next
+  </button>
+  @if (date() !== today()) {
+    <button type="button" (click)="showDay(today())" class="underline">Today</button>
+  }
+</div>
+
+<p class="mt-2 text-sm text-stone-500">
+  {{ orders().length }} {{ orders().length === 1 ? 'order' : 'orders' }} · {{ cakeCount() }}
+  {{ cakeCount() === 1 ? 'cake' : 'cakes' }}
+</p>
+
+@if (error()) {
+  <p role="alert" class="mt-4 text-red-700">{{ error() }}</p>
+}
+
+<ul class="mt-6 space-y-4">
+  @for (order of orders(); track order.orderId) {
+    <li
+      class="rounded border border-stone-200 p-4"
+      [class.opacity-50]="order.status === 'canceled' || order.status === 'picked_up'"
+    >
+      <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <p class="text-lg font-semibold">{{ formatTime(order.pickupTime) }}</p>
+        <p class="font-medium">{{ order.customerName }}</p>
+        <p class="text-sm text-stone-500">#{{ order.orderId }}</p>
+        <p class="ml-auto text-sm font-medium capitalize">{{ order.status.replace('_', ' ') }}</p>
+      </div>
+
+      <ul class="mt-3 space-y-1">
+        @for (item of order.items; track $index) {
+          <li>
+            {{ item.quantity }} × {{ item.name }}
+            @for (option of item.options; track option.group) {
+              <span class="text-stone-500"> · {{ option.name }}</span>
+            }
+            @if (item.cakeMessage) {
+              <p class="ml-5 text-sm text-stone-600">"{{ item.cakeMessage }}"</p>
+            }
+          </li>
+        }
+      </ul>
+
+      @if (order.specialRequests) {
+        <p class="mt-3 rounded bg-amber-50 p-2 text-sm text-amber-900">
+          {{ order.specialRequests }}
+        </p>
+      }
+
+      <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-stone-500">
+        <a [href]="'tel:' + order.phone" class="underline">{{ order.phone }}</a>
+        <a [href]="'mailto:' + order.email" class="underline">{{ order.email }}</a>
+        <p class="ml-auto font-medium text-stone-900">
+          {{ order.total | currency }}
+          @if (order.refunded > 0) {
+            <span class="text-stone-500">(refunded {{ order.refunded | currency }})</span>
+          }
+        </p>
+      </div>
+
+      @if (cancelingId() === order.orderId) {
+        <div class="mt-4 flex flex-wrap gap-2">
+          <button
+            type="button"
+            (click)="cancel(order, true)"
+            class="rounded bg-red-700 px-3 py-1 text-white"
+          >
+            Cancel and refund {{ order.total | currency }}
+          </button>
+          <button
+            type="button"
+            (click)="cancel(order, false)"
+            class="rounded border border-red-700 px-3 py-1 text-red-700"
+          >
+            Cancel, no refund
+          </button>
+          <button type="button" (click)="cancelingId.set(null)" class="px-3 py-1 underline">
+            Keep order
+          </button>
+        </div>
+      } @else if (order.status !== 'canceled' && order.status !== 'picked_up') {
+        <div class="mt-4 flex flex-wrap gap-2">
+          @if (order.status === 'paid') {
+            <button
+              type="button"
+              (click)="setStatus(order, 'ready')"
+              class="rounded bg-stone-900 px-3 py-1 text-white"
+            >
+              Mark ready
+            </button>
+          }
+          <button
+            type="button"
+            (click)="setStatus(order, 'picked_up')"
+            class="rounded border border-stone-300 px-3 py-1"
+          >
+            Picked up
+          </button>
+          @if (order.status !== 'not_picked_up') {
+            <button
+              type="button"
+              (click)="setStatus(order, 'not_picked_up')"
+              class="rounded border border-stone-300 px-3 py-1"
+            >
+              Not picked up
+            </button>
+          }
+          <button
+            type="button"
+            (click)="cancelingId.set(order.orderId)"
+            class="ml-auto px-3 py-1 text-red-700 underline"
+          >
+            Cancel
+          </button>
+        </div>
+      }
+    </li>
+  } @empty {
+    <li class="text-stone-600">No orders for this day.</li>
+  }
+</ul>

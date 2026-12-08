@@ -83,7 +83,7 @@ router.get('/info', async (req, res) => {
 
   // to_char keeps the date as text, so it doesn't shift time zones
   const closedResult = await pool.query(
-    "SELECT to_char(closed_date, 'YYYY-MM-DD') AS date FROM closed_days WHERE closed_date >= CURRENT_DATE ORDER BY closed_date"
+    "SELECT to_char(closed_date, 'YYYY-MM-DD') AS date FROM closed_days WHERE closed_date >= CURRENT_DATE ORDER BY closed_date",
   );
 
   res.json({
@@ -160,11 +160,12 @@ router.post('/', rateLimit(20, 10), async (req, res) => {
 
   const menuResult = await pool.query(
     'SELECT * FROM menu_items WHERE id = ANY($1) AND is_active = TRUE',
-    [menuItemIds]
+    [menuItemIds],
   );
-  const optionsResult = await pool.query('SELECT * FROM item_options WHERE menu_item_id = ANY($1)', [
-    menuItemIds,
-  ]);
+  const optionsResult = await pool.query(
+    'SELECT * FROM item_options WHERE menu_item_id = ANY($1)',
+    [menuItemIds],
+  );
 
   const orderLines = [];
   let subtotalCents = 0;
@@ -265,7 +266,7 @@ router.post('/', rateLimit(20, 10), async (req, res) => {
            AND o.pickup_date = $1
            AND o.status <> 'canceled'
            AND NOT (o.status = 'pending' AND o.created_at < NOW() - INTERVAL '30 minutes')`,
-        [pickupDate]
+        [pickupDate],
       );
       const booked = Number(countResult.rows[0].cakes);
 
@@ -297,7 +298,7 @@ router.post('/', rateLimit(20, 10), async (req, res) => {
         totalCents / 100,
         cancelToken,
         user ? user.id : null,
-      ]
+      ],
     );
     orderId = orderResult.rows[0].id;
 
@@ -314,7 +315,7 @@ router.post('/', rateLimit(20, 10), async (req, res) => {
           line.quantity,
           line.unitPrice,
           line.cakeMessage,
-        ]
+        ],
       );
     }
 
@@ -360,10 +361,7 @@ router.post('/', rateLimit(20, 10), async (req, res) => {
     cancel_url: `${CLIENT_URL}/checkout`,
   });
 
-  await pool.query('UPDATE orders SET stripe_session_id = $1 WHERE id = $2', [
-    session.id,
-    orderId,
-  ]);
+  await pool.query('UPDATE orders SET stripe_session_id = $1 WHERE id = $2', [session.id, orderId]);
 
   // Angular sends the customer to this Stripe page
   res.status(201).json({ orderId: orderId, url: session.url });
@@ -399,13 +397,13 @@ router.get('/confirm', async (req, res) => {
         // even if the page is refreshed
         const updated = await client.query(
           "UPDATE orders SET status = 'paid' WHERE id = $1 AND status = 'pending'",
-          [orderId]
+          [orderId],
         );
         if (updated.rowCount === 1) {
           justPaid = true;
           await client.query(
             "INSERT INTO payments (order_id, type, amount, stripe_id) VALUES ($1, 'charge', $2, $3)",
-            [orderId, (session.amount_total ?? 0) / 100, String(session.payment_intent)]
+            [orderId, (session.amount_total ?? 0) / 100, String(session.payment_intent)],
           );
         }
 
@@ -433,11 +431,11 @@ router.get('/confirm', async (req, res) => {
             to_char(pickup_date, 'YYYY-MM-DD') AS pickup_date,
             to_char(pickup_time, 'HH24:MI') AS pickup_time
      FROM orders WHERE id = $1`,
-    [orderId]
+    [orderId],
   );
   const itemsResult = await pool.query(
     'SELECT item_name, options, quantity, cake_message FROM order_items WHERE order_id = $1 ORDER BY id',
-    [orderId]
+    [orderId],
   );
   const order = orderResult.rows[0];
 

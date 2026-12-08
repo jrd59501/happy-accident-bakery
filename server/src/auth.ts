@@ -59,7 +59,7 @@ export async function startSession(res: Response, userId: number) {
   await pool.query(
     `INSERT INTO sessions (token_hash, user_id, expires_at)
      VALUES ($1, $2, NOW() + INTERVAL '${SESSION_DAYS} days')`,
-    [hashToken(token), userId]
+    [hashToken(token), userId],
   );
 
   res.cookie(COOKIE_NAME, token, {
@@ -89,7 +89,7 @@ export async function getUser(req: Request): Promise<User | null> {
      FROM sessions s
      JOIN users u ON u.id = s.user_id
      WHERE s.token_hash = $1 AND s.expires_at > NOW()`,
-    [hashToken(token)]
+    [hashToken(token)],
   );
   return result.rows[0] ?? null;
 }

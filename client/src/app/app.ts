@@ -1,8 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { AuthService } from './auth.service';
-import { CartService } from './cart.service';
-import { CheckoutService } from './checkout.service';
+import { AuthService } from './services/auth.service';
+import { CartService } from './services/cart.service';
+import { CheckoutService } from './services/checkout.service';
 import { formatTime } from './format';
 
 @Component({

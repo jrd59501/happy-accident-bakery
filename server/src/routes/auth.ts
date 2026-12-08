@@ -41,7 +41,7 @@ router.post('/signup', loginLimit, async (req, res) => {
     `INSERT INTO users (name, email, phone, password_hash, role)
      VALUES ($1, $2, $3, $4, 'customer')
      RETURNING id`,
-    [name.trim(), cleanEmail, phone.trim() || null, await hashPassword(password)]
+    [name.trim(), cleanEmail, phone.trim() || null, await hashPassword(password)],
   );
 
   await startSession(res, result.rows[0].id);

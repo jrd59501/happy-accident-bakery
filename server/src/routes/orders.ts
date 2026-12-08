@@ -25,7 +25,7 @@ async function findOrder(db: pg.Pool | pg.PoolClient, token: string, lockRow: bo
      FROM orders
      WHERE cancel_token = $1
      ${lockRow ? 'FOR UPDATE' : ''}`,
-    [token]
+    [token],
   );
   return result.rows[0];
 }
@@ -45,7 +45,7 @@ async function whyNotCancel(order: { status: string; days_ahead: number; has_cak
   // Cakes: free until cake_notice_days before pickup. Everything else: until the day before.
   if (order.has_cake) {
     const noticeResult = await pool.query(
-      "SELECT value FROM settings WHERE key = 'cake_notice_days'"
+      "SELECT value FROM settings WHERE key = 'cake_notice_days'",
     );
     const noticeDays = Number(noticeResult.rows[0].value);
     if (order.days_ahead < noticeDays) {
@@ -72,7 +72,7 @@ router.get('/mine', requireLogin, async (req, res) => {
      FROM orders
      WHERE user_id = $1 AND status <> 'pending'
      ORDER BY pickup_date DESC, pickup_time DESC`,
-    [res.locals.user.id]
+    [res.locals.user.id],
   );
 
   res.json(
@@ -83,7 +83,7 @@ router.get('/mine', requireLogin, async (req, res) => {
       pickupDate: row.pickup_date,
       pickupTime: row.pickup_time,
       cancelToken: row.cancel_token,
-    }))
+    })),
   );
 });
 
@@ -102,7 +102,7 @@ router.get('/cancel/:token', rateLimit(30, 15), async (req, res) => {
 
   const itemsResult = await pool.query(
     'SELECT item_name, options, quantity, cake_message FROM order_items WHERE order_id = $1 ORDER BY id',
-    [order.id]
+    [order.id],
   );
   const reason = await whyNotCancel(order);
 

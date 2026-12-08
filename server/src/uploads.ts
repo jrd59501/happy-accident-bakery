@@ -2,8 +2,10 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import { mkdir, unlink, writeFile } from 'node:fs/promises';
 
-// Uploaded photos live in server/uploads and are served at /api/uploads
-export const UPLOAD_FOLDER = path.join(import.meta.dirname, '..', 'uploads');
+// Uploaded photos are served at /api/uploads.
+// On Azure, UPLOAD_DIR points to storage that survives redeploys. Locally it's server/uploads.
+export const UPLOAD_FOLDER =
+  process.env.UPLOAD_DIR || path.join(import.meta.dirname, '..', 'uploads');
 
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
 

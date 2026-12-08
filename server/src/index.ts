@@ -1,4 +1,6 @@
 import express from 'express';
+import path from 'node:path';
+import { existsSync } from 'node:fs';
 import helmet from 'helmet';
 import pool from './db.ts';
 import menuRouter from './routes/menu.ts';
@@ -13,6 +15,12 @@ import { rateLimit } from './rate-limit.ts';
 
 const app = express();
 const port = process.env.PORT || 3000;
+
+// On Azure, requests come through Azure's front door, which adds the visitor's real
+// IP address in a header. This tells Express to use it, so rate limits work per visitor.
+if (process.env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+}
 
 // Security headers (hides "X-Powered-By: Express", blocks clickjacking, and more)
 app.use(helmet());
@@ -60,11 +68,25 @@ app.use('/api', (req, res) => {
   res.status(404).json({ error: 'Not found.' });
 });
 
+// The built Angular site. Only there after a production build (it's copied into
+// server/public during deploy). Locally, ng serve shows the site instead.
+const CLIENT_FOLDER = path.join(import.meta.dirname, '..', 'public');
+if (existsSync(CLIENT_FOLDER)) {
+  app.use(express.static(CLIENT_FOLDER));
+
+  // Angular handles pages like /menu/5 itself, so send index.html for any other address
+  app.get('/{*page}', (req, res) => {
+    res.sendFile(path.join(CLIENT_FOLDER, 'index.html'));
+  });
+}
+
 // If a route crashes, log the details here but don't send them to the browser
-app.use((error: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
-  console.error(error);
-  res.status(500).json({ error: 'Something went wrong. Please try again.' });
-});
+app.use(
+  (error: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
+    console.error(error);
+    res.status(500).json({ error: 'Something went wrong. Please try again.' });
+  },
+);
 
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);

@@ -10,7 +10,7 @@ export async function cancelOrder(client: pg.PoolClient, orderId: number, refund
   if (refund) {
     const paymentResult = await client.query(
       "SELECT stripe_id FROM payments WHERE order_id = $1 AND type = 'charge'",
-      [orderId]
+      [orderId],
     );
 
     if (paymentResult.rows.length > 0) {
@@ -21,7 +21,7 @@ export async function cancelOrder(client: pg.PoolClient, orderId: number, refund
 
       await client.query(
         "INSERT INTO payments (order_id, type, amount, stripe_id) VALUES ($1, 'refund', $2, $3)",
-        [orderId, refundAmount, stripeRefund.id]
+        [orderId, refundAmount, stripeRefund.id],
       );
     }
   }

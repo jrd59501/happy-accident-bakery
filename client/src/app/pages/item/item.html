@@ -1,0 +1,65 @@
+<main class="mx-auto max-w-xl px-4 py-10">
+  <a routerLink="/menu" class="text-sm underline">Back to menu</a>
+
+  @if (item(); as item) {
+    <h1 class="mt-4 text-3xl font-semibold">{{ item.name }}</h1>
+    <p class="mt-2 text-stone-600">{{ item.description }}</p>
+    @if (item.allergens.length > 0) {
+      <p class="mt-2 text-sm text-stone-500">Contains {{ item.allergens.join(', ') }}</p>
+    }
+
+    @for (group of groups(); track group) {
+      <fieldset class="mt-6">
+        <legend class="font-medium">{{ group }}</legend>
+        @for (option of optionsIn(group); track option.id) {
+          <label class="mt-2 flex items-center gap-2">
+            <input
+              type="radio"
+              [name]="group"
+              [checked]="selected()[group] === option.id"
+              (change)="pick(group, option.id)"
+            />
+            {{ option.name }}
+            @if (Number(option.price_change) > 0) {
+              <span class="text-stone-500">+{{ option.price_change | currency }}</span>
+            }
+          </label>
+        }
+      </fieldset>
+    }
+
+    @if (item.is_custom_cake) {
+      <label class="mt-6 block font-medium" for="cake-message">Message on the cake</label>
+      <input
+        id="cake-message"
+        type="text"
+        maxlength="60"
+        [value]="cakeMessage()"
+        (input)="cakeMessage.set($any($event.target).value)"
+        class="mt-1 w-full rounded border border-stone-300 px-2 py-1"
+      />
+    }
+
+    <label class="mt-6 block font-medium" for="quantity">Quantity</label>
+    <input
+      id="quantity"
+      type="number"
+      min="1"
+      [value]="quantity()"
+      (input)="setQuantity($any($event.target).value)"
+      class="mt-1 w-20 rounded border border-stone-300 px-2 py-1"
+    />
+
+    <div class="mt-8 flex items-center justify-between">
+      <p class="text-xl font-semibold">{{ price() | currency }}</p>
+      <button
+        type="button"
+        (click)="addToCart()"
+        [disabled]="item.is_sold_out"
+        class="rounded bg-stone-900 px-5 py-2 text-white disabled:opacity-40"
+      >
+        {{ item.is_sold_out ? 'Sold out' : 'Add to cart' }}
+      </button>
+    </div>
+  }
+</main>
