@@ -23,7 +23,7 @@
 </div>
 
 @if (error()) {
-  <p class="mt-4 text-red-700">{{ error() }}</p>
+  <p role="alert" class="mt-4 text-red-700">{{ error() }}</p>
 }
 
 @if (report(); as report) {

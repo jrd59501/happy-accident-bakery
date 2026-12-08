@@ -1,3 +1,55 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+
+/*
+  Bakery theme.
+  The pages use Tailwind's "stone" colors everywhere (bg-stone-50, text-stone-600...).
+  Here we swap the stone grays for warm browns and cream, so every page gets the
+  bakery colors without changing each template.
+*/
+@theme {
+  --color-stone-50: #fbf7f1;
+  --color-stone-100: #f5ede2;
+  --color-stone-200: #eadfce;
+  --color-stone-300: #a38a6d; /* borders: 3:1 against white, so form fields are easy to see */
+  --color-stone-400: #8f765c;
+  --color-stone-500: #7a624a; /* small text: 5.4:1 on cream, passes WCAG AA */
+  --color-stone-600: #6f5945;
+  --color-stone-700: #574535;
+  --color-stone-800: #3f3127;
+  --color-stone-900: #2f241c;
+  --color-stone-950: #1e1611;
+
+  /* Warm serif for headings, loaded in index.html */
+  --font-display: 'Fraunces', Georgia, serif;
+}
+
+@layer base {
+  body {
+    @apply bg-stone-50 text-stone-900 antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+
+  /* Form fields stay white so they stand out on the cream background */
+  input:not([type='checkbox']):not([type='radio']):not([type='file']),
+  select,
+  textarea {
+    @apply bg-white;
+  }
+
+  /* Every button and link gets a pointer and a visible keyboard focus ring */
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    @apply outline-2 outline-offset-2 outline-stone-700;
+  }
+}

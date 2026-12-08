@@ -1,13 +1,22 @@
-<main class="mx-auto max-w-3xl px-4 py-10">
-  <h1 class="text-3xl font-semibold">Menu</h1>
+<section class="relative h-56 overflow-hidden md:h-72">
+  <img src="images/hero.jpg" alt="" class="h-full w-full object-cover" />
+  <div class="absolute inset-0 bg-gradient-to-t from-stone-950/70 to-stone-950/10"></div>
+  <div class="absolute inset-x-0 bottom-0 mx-auto max-w-5xl px-4 pb-6">
+    <h1 class="text-4xl font-semibold text-stone-50 md:text-5xl">Menu</h1>
+  </div>
+</section>
 
-  <fieldset class="mt-6">
-    <legend class="text-sm font-medium">Hide items with</legend>
-    <div class="mt-2 flex flex-wrap gap-4">
+<main class="mx-auto max-w-5xl px-4 py-8">
+  <fieldset>
+    <legend class="text-sm text-stone-600">Hide items with</legend>
+    <div class="mt-2 flex flex-wrap gap-2">
       @for (allergen of allAllergens(); track allergen) {
-        <label class="flex items-center gap-2 text-sm capitalize">
+        <label
+          class="cursor-pointer rounded-full border border-stone-300 bg-white px-3 py-1 text-sm capitalize has-checked:border-stone-900 has-checked:bg-stone-900 has-checked:text-stone-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-stone-700"
+        >
           <input
             type="checkbox"
+            class="sr-only"
             [checked]="hiddenAllergens().includes(allergen)"
             (change)="toggleAllergen(allergen)"
           />
@@ -19,28 +28,37 @@
 
   @for (category of categories(); track category) {
     <section class="mt-10">
-      <h2 class="text-xl font-semibold">{{ category }}</h2>
+      <h2 class="text-2xl font-semibold">{{ category }}</h2>
 
-      <ul class="mt-4 divide-y divide-stone-200">
+      <ul class="mt-4 grid gap-4 sm:grid-cols-2">
         @for (item of itemsIn(category); track item.id) {
-          <li class="flex justify-between gap-4 py-4">
-            <div>
-              <h3 class="font-medium"><a [routerLink]="['/menu', item.id]" class="hover:underline">{{ item.name }}</a></h3>
-              <p class="text-sm text-stone-600">{{ item.description }}</p>
+          <li>
+            <a
+              [routerLink]="['/menu', item.id]"
+              class="flex h-full flex-col rounded-xl border border-stone-400 bg-white p-5 transition hover:border-stone-700 hover:shadow-md motion-reduce:transition-none"
+            >
+              <div class="flex items-baseline justify-between gap-4">
+                <h3 class="text-lg font-semibold">{{ item.name }}</h3>
+                @if (item.is_sold_out) {
+                  <p class="shrink-0 rounded-full bg-stone-100 px-2 py-0.5 text-xs text-stone-600">
+                    Sold out
+                  </p>
+                } @else {
+                  <p class="shrink-0 font-medium">{{ item.base_price | currency }}</p>
+                }
+              </div>
+              <p class="mt-1 text-sm text-stone-600">{{ item.description }}</p>
               @if (item.allergens.length > 0) {
-                <p class="mt-1 text-xs text-stone-500">Contains {{ item.allergens.join(', ') }}</p>
+                <p class="mt-auto pt-3 text-xs text-stone-500">
+                  Contains {{ item.allergens.join(', ') }}
+                </p>
               }
-            </div>
-            @if (item.is_sold_out) {
-              <p class="whitespace-nowrap text-sm text-stone-500">Sold out</p>
-            } @else {
-              <p class="whitespace-nowrap font-medium">{{ item.base_price | currency }}</p>
-            }
+            </a>
           </li>
         }
       </ul>
     </section>
   } @empty {
-    <p class="mt-10 text-stone-600">Nothing on the menu matches. Try unchecking an allergen.</p>
+    <p class="mt-10 text-stone-600">Nothing on the menu matches. Try turning off an allergen.</p>
   }
 </main>

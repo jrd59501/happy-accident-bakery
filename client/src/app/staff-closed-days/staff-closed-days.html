@@ -25,7 +25,7 @@
 </form>
 
 @if (error()) {
-  <p class="mt-4 text-red-700">{{ error() }}</p>
+  <p role="alert" class="mt-4 text-red-700">{{ error() }}</p>
 }
 @if (warning()) {
   <p class="mt-4 rounded bg-amber-50 p-3 text-sm text-amber-900">{{ warning() }}</p>

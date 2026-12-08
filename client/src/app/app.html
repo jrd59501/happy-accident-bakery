@@ -1,20 +1,52 @@
-<header class="border-b border-stone-200">
-  <nav class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-    <a routerLink="/menu" class="font-semibold">Happy Accident Bakery</a>
+<!-- Lets keyboard users jump past the header. Hidden until it gets focus. -->
+<a
+  href="#main"
+  (click)="$event.preventDefault(); skipToMain()"
+  class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-20 focus:rounded focus:bg-stone-900 focus:px-4 focus:py-2 focus:text-stone-50"
+  >Skip to content</a
+>
 
-    <div class="flex items-center gap-6 text-sm">
-      <a routerLink="/menu" routerLinkActive="underline">Menu</a>
-      <a routerLink="/gallery" routerLinkActive="underline">Gallery</a>
-      <a routerLink="/cart" routerLinkActive="underline">Cart ({{ cart.count() }})</a>
+<header class="sticky top-0 z-10 border-b border-stone-200 bg-stone-50/90 backdrop-blur">
+  <nav aria-label="Main" class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
+    <a routerLink="/menu" class="font-display text-xl font-semibold">Happy Accident Bakery</a>
+
+    <div class="flex items-center gap-5 text-sm">
+      <a routerLink="/menu" routerLinkActive="font-semibold" class="py-2">Menu</a>
+      <a routerLink="/gallery" routerLinkActive="font-semibold" class="py-2">Gallery</a>
       @if (auth.user()?.role === 'staff') {
-        <a routerLink="/staff" routerLinkActive="underline">Staff</a>
+        <a routerLink="/staff" routerLinkActive="font-semibold" class="py-2">Staff</a>
       } @else if (auth.user()) {
-        <a routerLink="/account" routerLinkActive="underline">Account</a>
+        <a routerLink="/account" routerLinkActive="font-semibold" class="py-2">Account</a>
       } @else {
-        <a routerLink="/login" routerLinkActive="underline">Log in</a>
+        <a routerLink="/login" routerLinkActive="font-semibold" class="py-2">Log in</a>
       }
+      <a
+        routerLink="/cart"
+        class="rounded-full bg-stone-900 px-3 py-1 text-stone-50 hover:bg-stone-700"
+      >
+        Cart{{ cart.count() > 0 ? ' · ' + cart.count() : '' }}
+      </a>
     </div>
   </nav>
 </header>
 
-<router-outlet />
+<div id="main" tabindex="-1" class="outline-none">
+  <router-outlet />
+</div>
+
+<footer class="mt-16 border-t border-stone-200">
+  <div
+    class="mx-auto flex max-w-5xl flex-wrap justify-between gap-4 px-4 py-8 text-sm text-stone-600"
+  >
+    <div>
+      <p class="font-display text-base font-semibold text-stone-900">Happy Accident Bakery</p>
+      <p>Accident, Maryland</p>
+    </div>
+    @if (hours()) {
+      <div class="text-right">
+        <p>Pickup only</p>
+        <p>{{ hours() }}</p>
+      </div>
+    }
+  </div>
+</footer>

@@ -72,6 +72,8 @@
           type="date"
           [min]="earliestDate()"
           [value]="pickupDate()"
+          [attr.aria-describedby]="dateProblem() ? 'date-problem' : null"
+          [attr.aria-invalid]="dateProblem() ? true : null"
           (change)="pickupDate.set($any($event.target).value)"
           class="mt-1 w-full rounded border border-stone-300 px-2 py-1"
         />
@@ -91,7 +93,7 @@
       </div>
     </div>
     @if (dateProblem()) {
-      <p class="mt-2 text-sm text-red-700">{{ dateProblem() }}</p>
+      <p id="date-problem" role="alert" class="mt-2 text-sm text-red-700">{{ dateProblem() }}</p>
     }
 
     <label class="mt-4 block font-medium" for="requests">Special requests</label>
@@ -110,7 +112,7 @@
     </p>
 
     @if (error()) {
-      <p class="mt-4 text-red-700">{{ error() }}</p>
+      <p role="alert" class="mt-4 text-red-700">{{ error() }}</p>
     }
 
     <button
