@@ -1,0 +1,95 @@
+<h1 class="mt-6 text-2xl font-semibold">Settings</h1>
+
+@if (settings(); as settings) {
+  <form class="mt-6 max-w-md space-y-5" (submit)="$event.preventDefault(); save()">
+    <fieldset>
+      <legend class="text-sm font-medium">Open days</legend>
+      <div class="mt-1 flex flex-wrap gap-4">
+        @for (name of weekdays; track $index) {
+          <label class="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              [checked]="settings.openDays.includes($index)"
+              (change)="toggleDay($index)"
+            />
+            {{ name }}
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <div class="flex gap-4">
+      <div>
+        <label class="block text-sm font-medium" for="open-time">Opens</label>
+        <input
+          id="open-time"
+          type="time"
+          [value]="settings.openTime"
+          (change)="update('openTime', $any($event.target).value)"
+          class="mt-1 rounded border border-stone-300 px-2 py-1"
+        />
+      </div>
+      <div>
+        <label class="block text-sm font-medium" for="close-time">Closes</label>
+        <input
+          id="close-time"
+          type="time"
+          [value]="settings.closeTime"
+          (change)="update('closeTime', $any($event.target).value)"
+          class="mt-1 rounded border border-stone-300 px-2 py-1"
+        />
+      </div>
+    </div>
+
+    <div class="flex gap-4">
+      <div>
+        <label class="block text-sm font-medium" for="cake-limit">Cakes per day</label>
+        <input
+          id="cake-limit"
+          type="number"
+          min="0"
+          max="50"
+          [value]="settings.cakeLimit"
+          (input)="update('cakeLimit', +$any($event.target).value)"
+          class="mt-1 w-28 rounded border border-stone-300 px-2 py-1"
+        />
+      </div>
+      <div>
+        <label class="block text-sm font-medium" for="cake-notice">Cake notice (days)</label>
+        <input
+          id="cake-notice"
+          type="number"
+          min="0"
+          max="30"
+          [value]="settings.cakeNoticeDays"
+          (input)="update('cakeNoticeDays', +$any($event.target).value)"
+          class="mt-1 w-28 rounded border border-stone-300 px-2 py-1"
+        />
+      </div>
+      <div>
+        <label class="block text-sm font-medium" for="tax-rate">Tax rate (%)</label>
+        <input
+          id="tax-rate"
+          type="number"
+          min="0"
+          max="20"
+          step="0.01"
+          [value]="settings.taxRate"
+          (input)="update('taxRate', +$any($event.target).value)"
+          class="mt-1 w-28 rounded border border-stone-300 px-2 py-1"
+        />
+      </div>
+    </div>
+
+    @if (error()) {
+      <p class="text-red-700">{{ error() }}</p>
+    }
+
+    <div class="flex items-center gap-4">
+      <button type="submit" class="rounded bg-stone-900 px-4 py-1 text-white">Save</button>
+      @if (saved()) {
+        <p class="text-sm text-stone-500">Saved</p>
+      }
+    </div>
+  </form>
+}

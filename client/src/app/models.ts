@@ -135,3 +135,32 @@ export interface StaffOrder {
     cakeMessage: string | null;
   }[];
 }
+
+// A day the bakery is closed
+export interface ClosedDay {
+  id: number;
+  date: string;
+  reason: string | null;
+}
+
+// Settings staff can change
+export interface Settings {
+  taxRate: number;
+  cakeLimit: number;
+  cakeNoticeDays: number;
+  openDays: number[];
+  openTime: string;
+  closeTime: string;
+}
+
+// What the staff menu form sends to the server
+export interface MenuItemForm {
+  name: string;
+  description: string;
+  category: string;
+  basePrice: number;
+  allergens: string[];
+  isCustomCake: boolean;
+  isSoldOut: boolean;
+  isActive: boolean;
+}

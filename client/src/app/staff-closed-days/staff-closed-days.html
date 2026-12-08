@@ -1,0 +1,48 @@
+<h1 class="mt-6 text-2xl font-semibold">Closed days</h1>
+
+<form class="mt-6 flex flex-wrap items-end gap-3" (submit)="$event.preventDefault(); add()">
+  <div>
+    <label class="block text-sm font-medium" for="closed-date">Day</label>
+    <input
+      id="closed-date"
+      type="date"
+      [value]="date()"
+      (change)="date.set($any($event.target).value)"
+      class="mt-1 rounded border border-stone-300 px-2 py-1"
+    />
+  </div>
+  <div class="flex-1">
+    <label class="block text-sm font-medium" for="closed-reason">Reason</label>
+    <input
+      id="closed-reason"
+      maxlength="100"
+      [value]="reason()"
+      (input)="reason.set($any($event.target).value)"
+      class="mt-1 w-full rounded border border-stone-300 px-2 py-1"
+    />
+  </div>
+  <button type="submit" class="rounded bg-stone-900 px-4 py-1 text-white">Close this day</button>
+</form>
+
+@if (error()) {
+  <p class="mt-4 text-red-700">{{ error() }}</p>
+}
+@if (warning()) {
+  <p class="mt-4 rounded bg-amber-50 p-3 text-sm text-amber-900">{{ warning() }}</p>
+}
+
+<ul class="mt-6 divide-y divide-stone-200">
+  @for (day of days(); track day.id) {
+    <li class="flex items-center justify-between py-3">
+      <div>
+        <p class="font-medium">{{ formatDate(day.date) }}</p>
+        @if (day.reason) {
+          <p class="text-sm text-stone-500">{{ day.reason }}</p>
+        }
+      </div>
+      <button type="button" (click)="remove(day)" class="text-sm underline">Reopen</button>
+    </li>
+  } @empty {
+    <li class="py-3 text-stone-600">No closed days coming up.</li>
+  }
+</ul>

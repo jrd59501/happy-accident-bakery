@@ -1,0 +1,145 @@
+<div class="mt-6 flex items-center justify-between">
+  <h1 class="text-2xl font-semibold">Menu</h1>
+  <button type="button" (click)="startAdd()" class="rounded bg-stone-900 px-3 py-1 text-white">
+    Add item
+  </button>
+</div>
+
+@if (error()) {
+  <p class="mt-4 text-red-700">{{ error() }}</p>
+}
+
+@if (form(); as form) {
+  <form
+    class="mt-6 space-y-4 rounded border border-stone-200 p-4"
+    (submit)="$event.preventDefault(); saveForm()"
+  >
+    <h2 class="font-semibold">{{ editingId() === null ? 'New item' : 'Edit item' }}</h2>
+
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div class="sm:col-span-2">
+        <label class="block text-sm font-medium" for="item-name">Name</label>
+        <input
+          id="item-name"
+          maxlength="100"
+          [value]="form.name"
+          (input)="updateForm('name', $any($event.target).value)"
+          class="mt-1 w-full rounded border border-stone-300 px-2 py-1"
+        />
+      </div>
+      <div>
+        <label class="block text-sm font-medium" for="item-price">Price</label>
+        <input
+          id="item-price"
+          type="number"
+          min="0"
+          step="0.01"
+          [value]="form.basePrice"
+          (input)="updateForm('basePrice', $any($event.target).value)"
+          class="mt-1 w-full rounded border border-stone-300 px-2 py-1"
+        />
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium" for="item-description">Description</label>
+      <textarea
+        id="item-description"
+        rows="2"
+        maxlength="500"
+        [value]="form.description"
+        (input)="updateForm('description', $any($event.target).value)"
+        class="mt-1 w-full rounded border border-stone-300 px-2 py-1"
+      ></textarea>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium" for="item-category">Category</label>
+      <input
+        id="item-category"
+        list="category-list"
+        maxlength="50"
+        [value]="form.category"
+        (input)="updateForm('category', $any($event.target).value)"
+        class="mt-1 w-full rounded border border-stone-300 px-2 py-1 sm:w-64"
+      />
+      <datalist id="category-list">
+        @for (category of categories(); track category) {
+          <option [value]="category"></option>
+        }
+      </datalist>
+    </div>
+
+    <fieldset>
+      <legend class="text-sm font-medium">Allergens</legend>
+      <div class="mt-1 flex flex-wrap gap-4">
+        @for (allergen of allAllergens; track allergen) {
+          <label class="flex items-center gap-2 text-sm capitalize">
+            <input
+              type="checkbox"
+              [checked]="form.allergens.includes(allergen)"
+              (change)="toggleAllergen(allergen)"
+            />
+            {{ allergen }}
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <label class="flex items-center gap-2 text-sm">
+      <input
+        type="checkbox"
+        [checked]="form.isCustomCake"
+        (change)="updateForm('isCustomCake', $any($event.target).checked)"
+      />
+      Custom cake (needs notice, counts toward the daily cake limit)
+    </label>
+
+    <div class="flex gap-3">
+      <button type="submit" class="rounded bg-stone-900 px-4 py-1 text-white">Save</button>
+      <button type="button" (click)="closeForm()" class="px-2 underline">Cancel</button>
+    </div>
+  </form>
+}
+
+<table class="mt-6 w-full text-left text-sm">
+  <thead class="border-b border-stone-300 text-stone-500">
+    <tr>
+      <th class="py-2 font-medium">Item</th>
+      <th class="py-2 font-medium">Price</th>
+      <th class="py-2 font-medium">Sold out</th>
+      <th class="py-2 font-medium">On menu</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody class="divide-y divide-stone-200">
+    @for (item of items(); track item.id) {
+      <tr [class.text-stone-400]="!item.is_active">
+        <td class="py-2">
+          <p class="font-medium">{{ item.name }}</p>
+          <p class="text-stone-500">{{ item.category }}</p>
+        </td>
+        <td class="py-2">{{ item.base_price | currency }}</td>
+        <td class="py-2">
+          <input
+            type="checkbox"
+            [attr.aria-label]="'Sold out: ' + item.name"
+            [checked]="item.is_sold_out"
+            (change)="toggleSoldOut(item)"
+          />
+        </td>
+        <td class="py-2">
+          <input
+            type="checkbox"
+            [attr.aria-label]="'On menu: ' + item.name"
+            [checked]="item.is_active"
+            (change)="toggleActive(item)"
+          />
+        </td>
+        <td class="py-2 text-right">
+          <button type="button" (click)="startEdit(item)" class="underline">Edit</button>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>

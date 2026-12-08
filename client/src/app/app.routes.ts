@@ -9,6 +9,9 @@ import { Login } from './login/login';
 import { Account } from './account/account';
 import { Staff } from './staff/staff';
 import { StaffOrders } from './staff-orders/staff-orders';
+import { StaffMenu } from './staff-menu/staff-menu';
+import { StaffClosedDays } from './staff-closed-days/staff-closed-days';
+import { StaffSettings } from './staff-settings/staff-settings';
 import { loginGuard, staffGuard } from './auth.guards';
 
 export const routes: Routes = [
@@ -25,6 +28,11 @@ export const routes: Routes = [
     path: 'staff',
     component: Staff,
     canActivate: [staffGuard],
-    children: [{ path: '', component: StaffOrders }],
+    children: [
+      { path: '', component: StaffOrders },
+      { path: 'menu', component: StaffMenu },
+      { path: 'closed-days', component: StaffClosedDays },
+      { path: 'settings', component: StaffSettings },
+    ],
   },
 ];

@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { StaffOrder } from './models';
+import { ClosedDay, MenuItem, MenuItemForm, Settings, StaffOrder } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class StaffService {
@@ -19,5 +19,46 @@ export class StaffService {
 
   cancelOrder(orderId: number, refund: boolean): Observable<{ refunded: number }> {
     return this.http.post<{ refunded: number }>(`/api/staff/orders/${orderId}/cancel`, { refund });
+  }
+
+  // ---------- Menu ----------
+
+  getMenu(): Observable<(MenuItem & { is_active: boolean })[]> {
+    return this.http.get<(MenuItem & { is_active: boolean })[]>('/api/staff/menu');
+  }
+
+  addMenuItem(item: MenuItemForm): Observable<{ id: number }> {
+    return this.http.post<{ id: number }>('/api/staff/menu', item);
+  }
+
+  saveMenuItem(id: number, item: MenuItemForm): Observable<unknown> {
+    return this.http.put(`/api/staff/menu/${id}`, item);
+  }
+
+  // ---------- Closed days ----------
+
+  getClosedDays(): Observable<ClosedDay[]> {
+    return this.http.get<ClosedDay[]>('/api/staff/closed-days');
+  }
+
+  addClosedDay(date: string, reason: string): Observable<{ id: number; bookedOrders: number }> {
+    return this.http.post<{ id: number; bookedOrders: number }>('/api/staff/closed-days', {
+      date,
+      reason,
+    });
+  }
+
+  removeClosedDay(id: number): Observable<unknown> {
+    return this.http.delete(`/api/staff/closed-days/${id}`);
+  }
+
+  // ---------- Settings ----------
+
+  getSettings(): Observable<Settings> {
+    return this.http.get<Settings>('/api/staff/settings');
+  }
+
+  saveSettings(settings: Settings): Observable<unknown> {
+    return this.http.put('/api/staff/settings', settings);
   }
 }

@@ -149,4 +149,221 @@ router.post('/orders/:id/cancel', async (req, res) => {
   res.json({ refunded: refundAmount });
 });
 
+// ---------- Menu ----------
+
+const ALLERGENS = ['wheat', 'dairy', 'eggs', 'soy', 'peanuts', 'nuts'];
+
+// GET /api/staff/menu: every item, including hidden ones, with options
+router.get('/menu', async (req, res) => {
+  const itemsResult = await pool.query('SELECT * FROM menu_items ORDER BY category, name');
+  const optionsResult = await pool.query('SELECT * FROM item_options ORDER BY id');
+
+  res.json(
+    itemsResult.rows.map((item) => ({
+      ...item,
+      options: optionsResult.rows.filter((option) => option.menu_item_id === item.id),
+    }))
+  );
+});
+
+// Checks a menu item sent from the staff form. Returns an error message, or the clean values.
+function checkMenuItem(body: any) {
+  const { name, description, category, basePrice, allergens, isCustomCake, isSoldOut, isActive } =
+    body ?? {};
+
+  if (typeof name !== 'string' || name.trim() === '' || name.length > 100) {
+    return { error: 'Please enter a name.' };
+  }
+  if (typeof description !== 'string' || description.length > 500) {
+    return { error: 'Description must be 500 characters or less.' };
+  }
+  if (typeof category !== 'string' || category.trim() === '' || category.length > 50) {
+    return { error: 'Please enter a category.' };
+  }
+  const price = Number(basePrice);
+  if (!Number.isFinite(price) || price < 0 || price > 1000) {
+    return { error: 'Please enter a price between $0 and $1,000.' };
+  }
+  if (!Array.isArray(allergens) || !allergens.every((a) => ALLERGENS.includes(a))) {
+    return { error: 'Please check the allergens.' };
+  }
+
+  return {
+    values: [
+      name.trim(),
+      description.trim(),
+      category.trim(),
+      Math.round(price * 100) / 100,
+      allergens,
+      isCustomCake === true,
+      isSoldOut === true,
+      isActive !== false,
+    ],
+  };
+}
+
+// POST /api/staff/menu: adds a new item
+router.post('/menu', async (req, res) => {
+  const checked = checkMenuItem(req.body);
+  if (checked.error) {
+    return res.status(400).json({ error: checked.error });
+  }
+
+  const result = await pool.query(
+    `INSERT INTO menu_items
+       (name, description, category, base_price, allergens, is_custom_cake, is_sold_out, is_active)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+     RETURNING id`,
+    checked.values
+  );
+  res.status(201).json({ id: result.rows[0].id });
+});
+
+// PUT /api/staff/menu/5: saves changes to an item (also used for sold out and hide/show)
+router.put('/menu/:id', async (req, res) => {
+  const checked = checkMenuItem(req.body);
+  if (checked.error) {
+    return res.status(400).json({ error: checked.error });
+  }
+
+  const result = await pool.query(
+    `UPDATE menu_items
+     SET name = $1, description = $2, category = $3, base_price = $4, allergens = $5,
+         is_custom_cake = $6, is_sold_out = $7, is_active = $8
+     WHERE id = $9`,
+    [...(checked.values ?? []), Number(req.params.id)]
+  );
+  if (result.rowCount === 0) {
+    return res.status(404).json({ error: 'Item not found.' });
+  }
+  res.json({ ok: true });
+});
+
+// ---------- Closed days ----------
+
+// GET /api/staff/closed-days: today and later
+router.get('/closed-days', async (req, res) => {
+  const result = await pool.query(
+    `SELECT id, to_char(closed_date, 'YYYY-MM-DD') AS date, reason
+     FROM closed_days
+     WHERE closed_date >= (NOW() AT TIME ZONE 'America/New_York')::date
+     ORDER BY closed_date`
+  );
+  res.json(result.rows);
+});
+
+// POST /api/staff/closed-days  { date: '2026-12-31', reason: "New Year's Eve" }
+router.post('/closed-days', async (req, res) => {
+  const date = String(req.body?.date ?? '');
+  const reason = String(req.body?.reason ?? '').trim().slice(0, 100);
+
+  if (!isRealDate(date)) {
+    return res.status(400).json({ error: 'Please pick a day.' });
+  }
+
+  const result = await pool.query(
+    `INSERT INTO closed_days (closed_date, reason) VALUES ($1, $2)
+     ON CONFLICT (closed_date) DO NOTHING
+     RETURNING id`,
+    [date, reason || null]
+  );
+  if (result.rowCount === 0) {
+    return res.status(400).json({ error: "That day is already closed." });
+  }
+
+  // Closing a day doesn't cancel orders, so warn staff about any already booked
+  const booked = await pool.query(
+    "SELECT COUNT(*) AS count FROM orders WHERE pickup_date = $1 AND status IN ('paid', 'ready')",
+    [date]
+  );
+  res.status(201).json({ id: result.rows[0].id, bookedOrders: Number(booked.rows[0].count) });
+});
+
+// DELETE /api/staff/closed-days/5
+router.delete('/closed-days/:id', async (req, res) => {
+  await pool.query('DELETE FROM closed_days WHERE id = $1', [Number(req.params.id)]);
+  res.json({ ok: true });
+});
+
+// ---------- Settings ----------
+
+// GET /api/staff/settings
+router.get('/settings', async (req, res) => {
+  const result = await pool.query('SELECT key, value FROM settings');
+  const settings: Record<string, string> = {};
+  for (const row of result.rows) {
+    settings[row.key] = row.value;
+  }
+
+  res.json({
+    taxRate: Number(settings.tax_rate),
+    cakeLimit: Number(settings.cake_limit),
+    cakeNoticeDays: Number(settings.cake_notice_days),
+    openDays: settings.open_days.split(',').map(Number),
+    openTime: settings.open_time,
+    closeTime: settings.close_time,
+  });
+});
+
+// PUT /api/staff/settings
+router.put('/settings', async (req, res) => {
+  const { taxRate, cakeLimit, cakeNoticeDays, openDays, openTime, closeTime } = req.body ?? {};
+
+  const tax = Number(taxRate);
+  if (!Number.isFinite(tax) || tax < 0 || tax > 20) {
+    return res.status(400).json({ error: 'Tax rate must be between 0 and 20.' });
+  }
+  if (!Number.isInteger(cakeLimit) || cakeLimit < 0 || cakeLimit > 50) {
+    return res.status(400).json({ error: 'Cakes per day must be a whole number from 0 to 50.' });
+  }
+  if (!Number.isInteger(cakeNoticeDays) || cakeNoticeDays < 0 || cakeNoticeDays > 30) {
+    return res.status(400).json({ error: 'Cake notice must be a whole number from 0 to 30 days.' });
+  }
+  if (
+    !Array.isArray(openDays) ||
+    openDays.length === 0 ||
+    !openDays.every((day) => Number.isInteger(day) && day >= 0 && day <= 6)
+  ) {
+    return res.status(400).json({ error: 'Pick at least one open day.' });
+  }
+  const timePattern = /^\d{2}:\d{2}$/;
+  if (typeof openTime !== 'string' || typeof closeTime !== 'string' ||
+      !timePattern.test(openTime) || !timePattern.test(closeTime) || openTime >= closeTime) {
+    return res.status(400).json({ error: 'Opening time must be before closing time.' });
+  }
+
+  // Sorted and without repeats, like "2,3,4,5,6"
+  const days: number[] = [];
+  for (const day of openDays) {
+    if (!days.includes(day)) days.push(day);
+  }
+  days.sort();
+
+  const newValues: Record<string, string> = {
+    tax_rate: String(tax),
+    cake_limit: String(cakeLimit),
+    cake_notice_days: String(cakeNoticeDays),
+    open_days: days.join(','),
+    open_time: openTime,
+    close_time: closeTime,
+  };
+
+  // All or nothing, so settings are never half saved
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    for (const key of Object.keys(newValues)) {
+      await client.query('UPDATE settings SET value = $1 WHERE key = $2', [newValues[key], key]);
+    }
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+
+  res.json({ ok: true });
+});
+
 export default router;
