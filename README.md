@@ -1,12 +1,6 @@
 # Happy Accident Bakery
 
-Justin Denny
-
-Professor Evan Enke
-
-CISY 8403 Capstone
-
-Angular Lab 1: An online storefront where customers browse a bakery's menu, order ahead, and pay online for pickup, and where staff manage the orders, menu, photos, and settings, with everything stored in a database.
+An online storefront where customers browse a bakery's menu, order ahead, and pay online for pickup, and where staff manage the orders, menu, photos, and settings, with everything stored in a database.
 
 ## What I Built
 
